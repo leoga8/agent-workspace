@@ -36,8 +36,9 @@ ORCH_LABEL = "orchestrator"                    # the orchestrator's tab
 CHECK_TAB  = "ticket-checks"                   # not a worker
 REX        = Path.home() / "Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
 TOOL_FILE  = Path.home() / ".local/share/automation/session-tool.txt"
-# Files beside the run notes in raw/runs that aren't runs (see check-tickets.sh)
-RUN_SIDE_SUFFIXES = ("-catalog.md", ".summary.md", "-reconcile.md")
+# Files beside the run notes in raw/runs that aren't runs (see check-tickets.sh).
+# Workers also write step and reconcile result files there (*.result.md).
+RUN_SIDE_SUFFIXES = ("-catalog.md", ".summary.md", "-reconcile.md", ".result.md")
 
 def configure(root):
     """Point the helpers at another copy of the work folder (e.g. ~/Downloads/code)."""
@@ -64,16 +65,26 @@ def read_vault_path():
     return None
 
 def is_run_side_file(path):
-    """Daily-source summaries, catalogs and reconcile tables written beside the runs."""
+    """Daily-source summaries, catalogs, reconcile tables and worker result files written beside the runs."""
     return str(path).endswith(RUN_SIDE_SUFFIXES)
 
+def is_run_note(path):
+    """A run note: its frontmatter tags include `run` (as the tickets orchestration writes it)."""
+    return "run" in read_frontmatter(path)["tags"]
+
 def find_run_file(vault):
+    """Today's run note, else the latest one (stale copy). Within a pattern, a note tagged
+    `run` always wins; only when none is tagged does the newest non-side file count."""
     if not vault:
         return None
+    def pick(pat):
+        files = sorted(glob.glob(str(vault / "raw/runs" / pat)), key=os.path.getmtime, reverse=True)
+        tagged = next((f for f in files if is_run_note(f)), None)
+        untagged = next((f for f in files if not is_run_side_file(f)), None)
+        return tagged or untagged
     today = date.today().strftime("%Y-%m-%d")
-    runs  = lambda pat: [f for f in glob.glob(str(vault / "raw/runs" / pat)) if not is_run_side_file(f)]
-    files = runs(f"{today}-*.md") or runs("*.md")   # stale copy: fall back to the latest run
-    return Path(max(files, key=os.path.getmtime)) if files else None
+    f = pick(f"{today}-*.md") or pick("*.md")
+    return Path(f) if f else None
 
 def section(text, name):
     m = re.search(rf'^## {name}\s*\n(.*?)(?=\n## |\Z)', text, re.S | re.M)

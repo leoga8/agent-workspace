@@ -66,12 +66,12 @@ check_once() {
   fi
 
   # Known ids: today's run notes (if the vault is configured) and ids already
-  # brought up today. The catalog, summary and reconcile files beside them don't count.
+  # brought up today. The catalog, summary, reconcile and result files beside them don't count.
   local vault=$(sed -nE 's/^- \*\*vault_path:\*\* *(.*)$/\1/p' "$WORK_DIR/planner/$PLANNER/config.md" | head -1)
   vault="${vault/#\~/$HOME}"
   local runs=() f
   for f in "$vault"/raw/runs/$today-*.md(N); do
-    [[ "$f" == *-catalog.md || "$f" == *.summary.md || "$f" == *-reconcile.md ]] || runs+=("$f")
+    [[ "$f" == *-catalog.md || "$f" == *.summary.md || "$f" == *-reconcile.md || "$f" == *.result.md ]] || runs+=("$f")
   done
   local known=$( { cat "$sent_file" 2>/dev/null; (( ${#runs} )) && cat "${runs[@]}" } | grep -oE '[A-Z]+-[0-9]+' | sort -u)
   local new=$(grep -oE '^[A-Z]+-[0-9]+' "$ids_file" | sort -u | comm -23 - <(echo "$known"))
