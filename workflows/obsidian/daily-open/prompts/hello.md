@@ -53,12 +53,13 @@
 - If yesterday's note does not exist: skip
 
 ### 6. monthly bills reminder
-- Check if today is the 1st of the month
-- If no: skip
-- If yes:
-  - Ask: is this the personal vault or the work vault?
-  - If work: skip (bills only go in the personal vault)
-  - If personal: remind that bills should be run (obsidian → bills) and ask if you want to run it now
+- Ask: is this the personal vault or the work vault? If work: skip (bills only go in the personal vault)
+- Run `~/Documents/code/workflows/obsidian/bills/tools/check-existing-bills.sh <vault-root>` for the current month
+- If any bill notes for the current month already exist: skip (bills for this month were already created)
+- If none exist (whether or not today is the 1st):
+  - List the monthly and yearly bills due this month from `~/Documents/code/workflows/obsidian/bills/context/vendors.txt`
+  - Ask: create this month's bills now (run obsidian → bills), or skip?
+  - Do not create anything without confirmation
 
 ### 7. tickets
 - Read only the ticket notes, `raw/tickets/<id>/<id>.md` (the file named after its folder, tagged `ticket`), with `status` not in `done`, `reported`, `cancelled`. Skip every other file in a ticket folder: reports, CSVs and other outputs have no `status` and are not tickets
