@@ -39,7 +39,7 @@ Run this every time a new run starts, before resolving the new ticket set. Earli
    - **No movement:** draft a follow-up nudge under `## drafts` when the wait is past the ticket's due date or 2+ business days since the last outbound message; otherwise leave it and note "no change".
    - **Blocked on live state** (a setting, a migration or a plan change still in progress): re-check the live value with the workflow's documented GET calls and log the result.
 4. Apply the vault-only updates (status, `external_status`, `## outputs`, `## log`) after the user confirms the table. Drafts follow the normal dry-run rule: nothing is sent without explicit approval.
-5. Log one line in the new run note: `reconciled N open tickets: <counts by action>`. Tickets the user wants worked again in this run join the ticket set in step 1.
+5. Log one line in the run note: `reconciled N open tickets: <counts by action>`. Tickets the user wants worked again in this run join the ticket set in step 1.
 
 ### 1. resolve the ticket set
 
@@ -57,7 +57,7 @@ Show the resolved list (id, title, current status) and confirm before going furt
 
 ### 2. create or resume the run note
 
-- New run: create `<vault_path>/raw/runs/YYYY-MM-DD-<slug>.md`:
+- There is one main run note per day: `<vault_path>/raw/runs/YYYY-MM-DD-run.md`. Create it if it does not exist:
   ```markdown
   ---
   tags:
@@ -71,8 +71,9 @@ Show the resolved list (id, title, current status) and confirm before going furt
 
   ## log
   ```
+- Later run on the same day: open the existing `YYYY-MM-DD-run.md` and add to it. Do not create a second run note. Add the new ticket ids under `## tickets` (skip any already listed), then add one `## log` line: `- HH:MM | run started | <planner> | <N> tickets added`, with the time from `date "+%H:%M"`.
 - Resume: read the existing run note and continue — every ticket picks up from its current `status`.
-- Catalog: run discovery (**1. discovery** in `~/Documents/code/planner/core.md`) once and write the in-scope entries (path, layer, domain, tier, title, description; one line each) to `<vault_path>/raw/runs/YYYY-MM-DD-<slug>-catalog.md`. On resume, reuse the existing catalog. Pass `catalog=<path>` to every worker that would otherwise run discovery.
+- Catalog: run discovery (**1. discovery** in `~/Documents/code/planner/core.md`) once and write the in-scope entries (path, layer, domain, tier, title, description; one line each) to `<vault_path>/raw/runs/YYYY-MM-DD-run-catalog.md`. Reuse it on any later run that day. Other side files (`YYYY-MM-DD-<source>.summary.md`, `YYYY-MM-DD-reconcile.md`, `*.result.md`) keep their names and sit beside the main run note. Pass `catalog=<path>` to every worker that would otherwise run discovery.
 
 ### 3. fetch and plan
 

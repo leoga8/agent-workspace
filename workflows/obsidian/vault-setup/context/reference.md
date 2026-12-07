@@ -173,7 +173,7 @@ tier: fast | standard | deep
 Id: `YYYYMMDD-<slug>` (manual) or `<source>-<external-id>` (e.g. `linear-ABC-123`). The folder holds the note plus any inputs and generated outputs for that ticket.
 Body sections, in order: `## ticket`, `## plan`, `## drafts`, `## outputs`, `## log`. Status values and transitions: `~/Documents/code/orchestration/state-machine.md`.
 
-### run  (`raw/runs/YYYY-MM-DD-<slug>.md`)
+### run  (`raw/runs/YYYY-MM-DD-run.md`, one per day)
 ```yaml
 tags: [run]
 date: YYYY-MM-DD

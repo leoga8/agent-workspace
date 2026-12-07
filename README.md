@@ -137,7 +137,7 @@ In Rex, each step runs as its own tab, running the same agent as the orchestrato
 
 ```
 <tickets_path>/<id>/<id>.md         # ticket note + every input and output file for that ticket
-<vault>/raw/runs/YYYY-MM-DD-<slug>.md
+<vault>/raw/runs/YYYY-MM-DD-run.md          # one main run note per day (side files sit beside it)
 ```
 
 `tickets_path` is set per planner config — `<vault>/raw/tickets` on your machines, `<repo>/tickets` (gitignored) for teammates.
