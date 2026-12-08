@@ -114,6 +114,8 @@ Load `<root>/orchestration/tickets/prompts/tickets.md` and follow it, passing th
 
 ## 3. formats
 
+In vault notes, refer to other notes as `[[note name]]` wikilinks, not markdown links with absolute paths, so they open in Obsidian. Use a plain path in backticks for files outside the vault.
+
 ### ticket note
 
 Used when no vault template exists:
