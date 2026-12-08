@@ -142,7 +142,7 @@ def improve_files():
     return sorted(base.glob("*.md"), reverse=True) if base.is_dir() else []
 
 def improve_entry(f):
-    """status, target, tracked flag, date and first line of one self-improvement entry."""
+    """status, target, date and first line of one self-improvement entry."""
     fm = vn.read_frontmatter(f)
     first = ""
     try:
@@ -152,8 +152,7 @@ def improve_entry(f):
     except OSError:
         pass
     d = f.stem[:8]
-    return {"status": fm.get("status") or "new", "target": fm.get("target", ""),
-            "tracked": str(fm.get("tracked", "")).lower() == "true", "first": first,
+    return {"status": fm.get("status") or "new", "target": fm.get("target", ""), "first": first,
             "date": f"{d[:4]}-{d[4:6]}-{d[6:8]}" if d.isdigit() and len(d) == 8 else f.stem[:10]}
 
 IMPROVE_COLS = [(" ", 1), "Date", ("Target", 28), "Note"]
@@ -163,7 +162,7 @@ def improve_rows():
     for f in improve_files():
         e = improve_entry(f)
         new = e["status"] == "new"
-        target = ("↗ " if e["tracked"] else "") + (e["target"] or "—")
+        target = e["target"] or "—"
         cells = [Text("●", "yellow" if new else "dim"), Text(e["date"], "dim"),
                  Text(clip(target, 28), "" if new else "dim"), Text(clip(e["first"], 70), "" if new else "dim")]
         rows.append((str(f), cells, f"{f.stem} {e['target']} {e['first']} {e['status']}".lower(),
@@ -267,7 +266,7 @@ def build_section(vault, name, where):
     if where == IMPROVE:
         files = improve_files()
         new = sum(1 for f in files if improve_entry(f)["status"] == "new")
-        return f"{new} new · {len(files)} open  (↗ = a tracked file: handle it on the personal laptop)", IMPROVE_COLS, improve_rows()
+        return f"{new} new · {len(files)} open", IMPROVE_COLS, improve_rows()
 
     files = section_files(vault, where)
     if where == "raw/tickets":
