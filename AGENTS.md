@@ -6,6 +6,7 @@ Before anything else, read `RULES.md` in this folder and follow it.
   - **Framework files are tracked:** `automation/`, `orchestration/`, `planner/core.md`, `planner/sources.md`, `planner/assistant/`, the `code`/`database`/`meta`/`obsidian` pipelines and workflows, and `templates/`. Other laptops get changes to them with `git pull`.
   - **Job content is never tracked:** the job planner (`planner/<PLANNER>/`), job domains, cloned work repos, vaults, every `config.md`, `automation/settings.env` and database `context/` files.
 - Never put a company, customer, ticket id, internal URL or schema name in a tracked file. Use placeholders (`ABC-123`, `<team>`, `<company>`). The pre-commit hook (`automation/check-safety.zsh`) blocks them; don't bypass it.
+- When you change a rule, search the rules files (`RULES.md`, `AGENTS.md`, `planner/core.md`) for text that depends on the old behaviour and update it in the same edit.
 - The job planner's name comes from `PLANNER` in `automation/settings.env` (default in `settings.example.env`). Scripts read it instead of hard-coding a planner.
 - If `WORK-LAPTOP-CHANGES.md` exists here (personal laptop only, not in git), changes to **job** files the work laptop also has go in it, as one self-contained prompt per entry. Framework changes need no entry: commit them, and the work laptop pulls.
   - Give each entry the date and a one-line goal. For each file, name the section heading, the intent and the exact new text.
