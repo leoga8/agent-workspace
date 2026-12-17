@@ -37,6 +37,12 @@ Use the source's connector per `~/Documents/code/planner/sources.md` and the hin
 | helpscout | active conversations assigned to me; flag the ones waiting on me |
 | slack | unread mentions and threads I'm in that need a reply |
 
+Tips per source:
+
+- **linear:** `list_issues` output can exceed the inline limit. Save the pages to files and filter them with a script: keep open items and check due dates there. `Duplicate` is not a closed `statusType`, so exclude it by name.
+- **slack:** a `to:me` search mostly returns threads I already replied to. Combine it with mention searches to find the ones that still need a reply.
+- **helpscout:** `list_conversations` with the query `(assigned:"me")` returns nothing. Call `get_me` for my user ID, then `list_conversations` with `assigned_to` set to that ID and `status` set to `active`.
+
 ### 3. write the section
 
 Replace everything between the hint line and the next `## ` heading with one bullet per item, most urgent first:
