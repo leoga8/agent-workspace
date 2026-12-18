@@ -143,7 +143,7 @@ def read_ticket(vault, tid):
     # plan: "### step N — text ✅/⏸" headings, else a flat list
     sec = section(text, "plan")
     if sec:
-        meta = re.findall(r'^- (confidence|needs_human):\s*(\S+)', sec, re.M)
+        meta = re.findall(r'^- (confidence|confidence_score|needs_human):\s*(\S+)', sec, re.M)
         base["meta"] = "  ".join(f"{k}: {v}" for k, v in meta)
         steps = re.findall(r'^### step\s*(.+)\n((?:(?!### ).*\n?)*)', sec, re.M)
         if steps:
@@ -157,7 +157,7 @@ def read_ticket(vault, tid):
         else:
             for line in sec.splitlines():
                 line = line.strip()
-                if not line or re.match(r'- (confidence|needs_human):', line): continue
+                if not line or re.match(r'- (confidence|confidence_score|needs_human):', line): continue
                 done   = bool(re.search(r'\[x\]', line, re.I))
                 active = not done and '**' in line
                 clean  = re.sub(r'^-\s*(\[.\]\s*)?|\*\*|^\d+\.\s*', '', line).strip()
@@ -359,3 +359,65 @@ def note_meta(path):
     if not meta["status"] and "done" in fm["tags"]:
         meta["status"] = "done"
     return meta
+
+# ── calibration (automation/confidence.md) ───────────────────────────────────
+
+CALIB_FILE   = "raw/calibration.md"
+BACKLOG_FILE = "raw/harden-backlog.md"
+SCORE_BANDS  = ((90, 100), (80, 89), (50, 79), (0, 49))   # finer at the top, where a threshold sits
+
+def read_calibration(vault):
+    """Rows of the calibration table as dicts (header names as keys); [] if there is no log."""
+    try:
+        lines = (Path(vault) / CALIB_FILE).read_text(errors="replace").splitlines()
+    except (OSError, TypeError):
+        return []
+    rows, head = [], None
+    for line in lines:
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if head is None:
+            head = [c.lower() for c in cells]
+        elif not all(set(c) <= set("-: ") for c in cells):
+            rows.append(dict(zip(head, cells)))
+    return rows
+
+def calib_stats(rows):
+    """Counts for a group of calibration rows: n, approved as planned, done of closed, shadow yes, shadow misses."""
+    def score(r):
+        try: return int(r.get("score", ""))
+        except ValueError: return None
+    approved = [r for r in rows if r.get("decision") == "approved"]
+    closed   = [r for r in rows if r.get("final", "—") not in ("—", "", "-")]
+    done     = [r for r in closed if r.get("final") in ("done", "reported")]
+    shadow   = [r for r in rows if r.get("shadow") == "y"]
+    # a shadow "yes" the user would not have wanted: changed plan, bad ending, or edited drafts
+    miss = [r for r in shadow if r.get("decision") != "approved"
+            or r.get("final") in ("failed", "blocked", "cancelled") or r.get("drafts_edited") == "y"]
+    return {"n": len(rows), "approved": len(approved), "closed": len(closed), "done": len(done),
+            "shadow": len(shadow), "miss": len(miss),
+            "hardened": sum(1 for r in rows if r.get("hardened") == "y"),
+            "scores": [s for s in map(score, rows) if s is not None]}
+
+def calib_band(rows, lo, hi):
+    out = []
+    for r in rows:
+        try:
+            if lo <= int(r.get("score", "")) <= hi: out.append(r)
+        except ValueError:
+            pass
+    return out
+
+def read_backlog(vault):
+    """[(workflow path, open items, lines added by runs)] from the harden backlog."""
+    try:
+        text = (Path(vault) / BACKLOG_FILE).read_text(errors="replace")
+    except (OSError, TypeError):
+        return []
+    out = []
+    for m in re.finditer(r'^## (.+)\n((?:(?!^## ).*\n?)*)', text, re.M):
+        body = m.group(2)
+        out.append((m.group(1).strip(), len(re.findall(r'^\s*- \[ \]', body, re.M)),
+                    len(re.findall(r'^- \d{4}-\d{2}-\d{2} ', body, re.M))))
+    return out

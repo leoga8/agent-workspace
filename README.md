@@ -24,9 +24,10 @@ Pairs with [dotfiles](https://github.com/leoga8/dotfiles), which installs the to
 | `planner/<job>/` | the job planner (`/work`), **not in git**: made with `new-planner` |
 | `orchestration/` | ticket runs: the state machine and the tickets orchestration |
 | `pipelines/`, `workflows/` | generic domains: `code`, `database`, `meta`, `obsidian` |
-| `automation/` | `work-morning.sh`, `check-tickets.sh`, `rex-worker.sh`, `vault.py`, `token-report.py`, settings |
+| `automation/` | `work-morning.sh`, `check-tickets.sh`, `rex-worker.sh`, `vault.py`, `token-report.py`, `preflight.py` (deterministic checks for hardened workflows, plans and step evidence), `calibration.py` (plan scores, would-auto-approve, the calibration log; rules in `confidence.md`), `harden.py` (scope, triage, apply and backlog for scaffold → harden), settings |
 | `viewer/ticket-viewer.html` | a read-only browser view of a tickets folder (Attention, Tickets, Search); one file, no server, no network. Open it in Chrome and choose the folder. Teammates get it through the shared repo |
 | `templates/vault/` | note templates for a new vault |
+| `templates/workflow-script.md` | the script-like step format hardened workflows use (written by scaffold → harden) |
 | `setup.zsh` | sets up a laptop (run `--check` first) |
 
 ## a new laptop
@@ -61,6 +62,7 @@ After that, `git pull` keeps it current.
 `automation/settings.example.env` holds the defaults. Copy it to `automation/settings.env` (not in git) to change them on one laptop:
 - `PLANNER`: the job planner's folder and slash command (`work`)
 - `MORNING_SOURCES`: the daily-note sections `work-morning.sh` fills
+- `AUTO_APPROVE_MODE`, `AUTO_APPROVE_THRESHOLD`, `AUTO_APPROVE_TARGETS`: plan confidence scores and the would-auto-approve column (`automation/confidence.md`); `shadow` by default, so every ticket still needs your approval
 
 To rename a job planner on a laptop, run `automation/rename-planner.zsh <old> <new>`. It is a dry run until you add `--apply`. Then change the shim in the dotfiles.
 

@@ -5,7 +5,7 @@ approval: true
 
 # scaffold pipeline
 
-> Menu-driven entry point for creating new workflows, pipelines, planners and orchestrations, and for syncing to the shared team repo.
+> Menu-driven entry point for creating new workflows, pipelines, planners and orchestrations, hardening existing ones into the script step format, and for syncing to the shared team repo.
 
 ---
 
@@ -21,12 +21,13 @@ approval: true
 
 Start by asking the user:
 
-> "What do you want to create?
+> "What do you want to do?
 > 1. **new-workflow**      — scaffold a new atomic workflow
 > 2. **new-pipeline**      — scaffold a new pipeline
 > 3. **new-planner**       — scaffold a new planner (a new natural-language entry point)
 > 4. **new-orchestration** — scaffold a new orchestration
-> 5. **sync-shared-repo**  — sync the shareable planner, pipelines and workflows into a shared team git repository"
+> 5. **sync-shared-repo**  — sync the shareable planner, pipelines and workflows into a shared team git repository
+> 6. **harden**            — rewrite existing workflows and pipelines into the script step format (all, a domain, or one file)"
 
 Show option 5 only when `~/Documents/code/workflows/meta/sync-shared-repo/` exists.
 
@@ -39,6 +40,7 @@ Wait for the user's choice, then load and follow the corresponding workflow:
 | 3 / new-planner | `~/Documents/code/workflows/meta/new-planner/prompts/new-planner.md` |
 | 4 / new-orchestration | `~/Documents/code/workflows/meta/new-orchestration/prompts/new-orchestration.md` |
 | 5 / sync-shared-repo | `~/Documents/code/workflows/meta/sync-shared-repo/prompts/sync-shared-repo.md` |
+| 6 / harden | `~/Documents/code/workflows/meta/harden/prompts/harden.md` |
 
 ---
 

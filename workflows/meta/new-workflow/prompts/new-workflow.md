@@ -48,6 +48,8 @@ Present the full structure before creating anything:
 
 If the domain is new, also say which planner configs need it added to `domains`.
 
+Also list its steps in two groups, as the **Deterministic first** rule in `~/Documents/code/RULES.md` says: mechanical (each one a script or a `run` step with a testable `expect`) and judgment (each with why it can't be mechanical, and the `expect` on its output).
+
 Wait for approval before proceeding.
 
 ---
@@ -81,9 +83,13 @@ approval: true
 ## steps
 
 ### 1. TODO
-
-> Implement this workflow.
+- kind: run | ask | think
+- do: <the exact call or command>
+- expect: <testable success condition>
+- on_fail: stop — <what to report>
 ```
+
+Write the steps in the script format from `~/Documents/code/templates/workflow-script.md` (read it before writing them): every step has a `kind`, every `run` step has `do`, `expect` and `on_fail`, and every write has `approval: yes` and is followed by a read-back step. When the workflow's steps are written, add `hardened: <today>` and `determinism: <run steps>/<all steps>` to its frontmatter and check it with `python3 ~/Documents/code/automation/preflight.py workflow <file>`. A workflow that is mostly judgment (`think`) may stay in prose, but its steps still declare `expect` on their output.
 
 **Subfolders** — create `context/` and/or `tools/` only if requested and only once they will hold files — no empty folders.
 
@@ -97,4 +103,4 @@ Confirm what was created. Then:
 
 - If the domain is new: remind the user to add it to `domains` in the relevant planner configs
 - If called by a pipeline: remind the user to add it to the pipeline's menu in `~/Documents/code/pipelines/<domain>/<pipeline>/prompts/<pipeline>.md`
-- Remind: implement the workflow content before using it
+- Remind: implement the workflow content before using it, in the script step format (or run scaffold → harden on it afterwards)

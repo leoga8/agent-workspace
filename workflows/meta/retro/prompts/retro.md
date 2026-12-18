@@ -61,5 +61,6 @@ Read the last 10 run notes in `<vault_path>/raw/runs/` (if a vault is configured
 - **Tier changes:** steps that needed a rerun at a higher tier, or ran at `deep` with a simple result.
 - **Trims:** files loaded often that are long, or tables copied between files. Estimate tokens as characters / 4.
 - **Vault viewer:** anything the user searched for repeatedly that the viewer does not surface.
+- **Harden candidates:** workflows that come up in two or more learnings, or that have lines in `<vault_path>/raw/harden-backlog.md`, and whose frontmatter has no `hardened:` date (or an older date than their last change). Suggest running scaffold → harden on them; don't convert them here.
 
 Add the approved ones to `self-improvement/` as new entries with `status: new`, so they go through steps 2 and 3 next time.

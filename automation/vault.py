@@ -5,7 +5,8 @@
 # ///
 """
 vault.py — Read-only Textual viewer for the work vault. Previews use Rich's markdown; `g` opens a note in glow's pager.
-Tabs: Attention (what needs you), Today's run, Runs, Tickets, Search (fzf over every note), and Improve (the entries in <root>/self-improvement).
+Tabs: Attention (what needs you), Today's run, Runs, Tickets, Search (fzf over every note), Improve (the entries in <root>/self-improvement),
+and Calibrate (confidence scores against outcomes from raw/calibration.md, and the harden backlog; see automation/confidence.md).
 Usage: uv run ~/Documents/code/automation/vault.py [--root ~/Downloads/code]
 Settings (environment): VAULT_PREVIEW=rich|glow (default rich), VAULT_GLOW_STYLE, VAULT_GLOW_WIDTH (pager width, default 140), VAULT_EDITOR.
 """
@@ -50,7 +51,7 @@ AGENT_POLL_S = 10  # seconds between agent status checks (a few rex calls each)
 SEARCH_MAX = 200   # search results shown
 
 # (label, folder relative to the vault). None = today's run; "@…" = a view built from several notes.
-ATTENTION, SEARCH, IMPROVE = "@attention", "@search", "@improve"
+ATTENTION, SEARCH, IMPROVE, CALIBRATE = "@attention", "@search", "@improve", "@calibrate"
 SECTIONS = [
     ("Attention", ATTENTION),
     ("Today",     None),
@@ -58,6 +59,7 @@ SECTIONS = [
     ("Tickets",   "raw/tickets"),
     ("Search",    SEARCH),
     ("Improve",   IMPROVE),
+    ("Calibrate", CALIBRATE),
 ]
 SKIP_DIRS = {"templates"}   # not searched or followed by links
 
@@ -169,6 +171,49 @@ def improve_rows():
                      {"kind": "note", "path": f}, ""))
     return rows
 
+CALIBRATE_COLS = [("Group", 34), "Rows", "Approved", "Done", "Shadow yes", "Shadow miss", "Hardened"]
+
+def pct(k, n):
+    return f"{k} ({round(100 * k / n)}%)" if n else "—"
+
+def calibrate_rows(vault):
+    """Per score band, per target and per re-plan reason, then the harden backlog (automation/confidence.md)."""
+    rows, log = [], vault / vn.CALIB_FILE
+    data = vn.read_calibration(vault)
+    info = {"kind": "note", "path": log}
+
+    def stat_row(key, label, group, style=""):
+        s = vn.calib_stats(group)
+        miss_style = "red" if s["miss"] else ("green" if s["shadow"] else "dim")
+        cells = [Text(clip(label, 34), style), str(s["n"]), pct(s["approved"], s["n"]),
+                 pct(s["done"], s["closed"]), str(s["shadow"]),
+                 Text(pct(s["miss"], s["shadow"]), miss_style), pct(s["hardened"], s["n"])]
+        rows.append((key, cells, label.lower(), info, ""))
+
+    if data:
+        stat_row("~all", "all plans", data, "bold")
+        for lo, hi in vn.SCORE_BANDS:
+            stat_row(f"~band{lo}", f"  score {lo}–{hi}", vn.calib_band(data, lo, hi))
+        targets = {}
+        for r in data:
+            targets.setdefault(r.get("target") or "—", []).append(r)
+        for name, group in sorted(targets.items(), key=lambda kv: -len(kv[1])):
+            stat_row(f"~t:{name}", f"  target {name}", group, ACCENT)
+        reasons = {}
+        for r in data:
+            if r.get("reason", "—") not in ("—", "", "-"):
+                reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
+        for word, n in sorted(reasons.items(), key=lambda kv: -kv[1]):
+            rows.append((f"~r:{word}", [Text(f"  reason {word}", "yellow"), str(n), "", "", "", "", ""],
+                         f"reason {word}", info, ""))
+    backlog = vn.read_backlog(vault)
+    binfo = {"kind": "note", "path": vault / vn.BACKLOG_FILE}
+    for path, open_q, hits in backlog:
+        why = " · ".join(x for x in (f"{open_q} open" if open_q else "", f"{hits} run hits" if hits else "") if x) or "staged"
+        rows.append((f"~b:{path}", [Text(clip(f"backlog {Path(path).stem}", 34), "dim"), why, "", "", "", "", ""],
+                     f"backlog {path}", binfo, ""))
+    return rows
+
 ATTENTION_COLS = [(" ", 1), "ID", ("Title", TITLE_W), "Why", "Due", "Upd"]
 
 def attention_rows(vault, tickets):
@@ -268,6 +313,12 @@ def build_section(vault, name, where):
         new = sum(1 for f in files if improve_entry(f)["status"] == "new")
         return f"{new} new · {len(files)} open", IMPROVE_COLS, improve_rows()
 
+    if where == CALIBRATE:
+        n, b = len(vn.read_calibration(vault)), len(vn.read_backlog(vault))
+        if not n and not b:
+            return "no raw/calibration.md yet: the tickets orchestration starts it", CALIBRATE_COLS, []
+        return f"{n} plans logged · {b} in the harden backlog", CALIBRATE_COLS, calibrate_rows(vault)
+
     files = section_files(vault, where)
     if where == "raw/tickets":
         tickets = [vn.read_ticket(vault, f.parent.name) for f in files]
@@ -304,6 +355,8 @@ def signature(vault, where):
             files = section_files(vault, "raw/tickets") + improve_files()
         elif where == IMPROVE:
             files = improve_files()
+        elif where == CALIBRATE:
+            files = [vault / vn.CALIB_FILE, vault / vn.BACKLOG_FILE]
         else:
             files = section_files(vault, where)
         mt = [f.stat().st_mtime for f in files if f.exists()]

@@ -43,6 +43,8 @@ Present the full structure before creating anything:
 
 If the domain is new, also say which planner configs need it added to `domains`.
 
+Also list its steps in two groups, as the **Deterministic first** rule in `~/Documents/code/RULES.md` says: mechanical (each one a script or a `run` step with a testable `expect`) and judgment (each with why it can't be mechanical, and the `expect` on its output).
+
 Wait for approval before proceeding.
 
 ---

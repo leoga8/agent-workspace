@@ -254,7 +254,7 @@ function parseTicket(id, rawText, mtime, results) {
 
   sec = section(text, 'plan');
   if (sec) {
-    const meta = [...sec.matchAll(/^- (confidence|needs_human):\s*(\S+)/gm)];
+    const meta = [...sec.matchAll(/^- (confidence|confidence_score|needs_human):\s*(\S+)/gm)];
     t.meta = meta.map(x => x[1] + ': ' + x[2]).join('   ');
     const steps = [...sec.matchAll(/^### step\s*(.+)\n((?:(?!### ).*\n?)*)/gm)];
     if (steps.length) {
@@ -269,7 +269,7 @@ function parseTicket(id, rawText, mtime, results) {
     } else {
       for (const line of sec.split('\n')) {
         const l = line.trim();
-        if (!l || /^- (confidence|needs_human):/.test(l)) continue;
+        if (!l || /^- (confidence|confidence_score|needs_human):/.test(l)) continue;
         const done = /\[x\]/i.test(l);
         const active = !done && l.includes('**');
         const clean = l.replace(/^-\s*(\[.\]\s*)?|\*\*|^\d+\.\s*/g, '').trim();

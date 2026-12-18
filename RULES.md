@@ -17,4 +17,8 @@
   - The dotfiles repo is changed on the personal laptop only.
 - **Sync.** If `workflows/meta/sync-shared-repo/` exists (the work laptop), run it after you change a file it copies, and after a `git pull` that changed one. It only stages. Never commit or push.
 - **Approval.** Never change a workflow, pipeline, planner or rule without approval. `self-improvement/` is the only exception.
+- **Deterministic first.** When you build or change a workflow, pipeline, orchestration or automation, make every step that can be mechanical a script or a check, and leave to the model only what needs judgment.
+  - Mechanical: listing, counting, comparing, copying, appending rows, API calls with known endpoints, checks that something exists or matches. Put it in a script (the workflow's `tools/`, or `automation/` for framework scripts) that refuses bad input and exits non-zero, or in a `run` step with a testable `expect` (`templates/workflow-script.md`).
+  - Judgment: writing, choosing, interpreting. Give it an `expect` on its output too, and name in the plan which steps stay judgment and why.
+  - Workflows and pipelines use the script step format; an existing one in prose is converted with scaffold → harden, not by hand.
 - **Context.** Load only the files the task needs. Read a file's `# title` and first `>` line before loading the rest.
