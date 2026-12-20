@@ -11,7 +11,7 @@ harden.py — The deterministic parts of workflows/meta/harden: scope, staging, 
   harden.py backlog answer <path> <n> "<answer>"
   harden.py backlog remove <path>
 
-Paths are relative to the work folder (--root, default ~/Documents/code). The vault comes from the planner config
+Paths are relative to the work folder (--root, default ~/code). The vault comes from the planner config
 (--vault overrides); without one, <root>/harden/ holds the staging folders and the backlog.
 Exit code: 0 ok, 1 refused, 2 unreadable.
 """

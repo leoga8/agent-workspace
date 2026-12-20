@@ -25,7 +25,7 @@
 ## steps
 
 ### 1. identify CSVs to refresh
-- List all `*-schema.csv` files in `~/Documents/code/workflows/database/context/` excluding `example-*`
+- List all `*-schema.csv` files in `~/code/workflows/database/context/` excluding `example-*`
 - If none exist: ask the user to export their Snowflake information_schema and place one CSV per `database.schema` in that folder, then stop
 - Ask whether to refresh all CSVs or selected CSVs
 
@@ -33,7 +33,7 @@
 For the selected CSVs, run:
 
 ```bash
-python3 ~/Documents/code/workflows/database/refresh-erd/tools/generate-erd.py <selected-schema.csv> [...]
+python3 ~/code/workflows/database/refresh-erd/tools/generate-erd.py <selected-schema.csv> [...]
 ```
 
 The generator writes these files next to each source CSV:

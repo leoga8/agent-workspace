@@ -22,7 +22,7 @@
     <key>ProgramArguments</key>
     <array>
         <string>/bin/zsh</string>
-        <string>/Users/YOU/Documents/code/automation/check-tickets.sh</string>
+        <string>/Users/YOU/code/automation/check-tickets.sh</string>
     </array>
     <key>StartCalendarInterval</key>
     <array>

@@ -171,7 +171,7 @@ due: YYYY-MM-DDTHH:MM:SS
 tier: fast | standard | deep
 ```
 Id: `YYYYMMDD-<slug>` (manual) or `<source>-<external-id>` (e.g. `linear-ABC-123`). The folder holds the note plus any inputs and generated outputs for that ticket.
-Body sections, in order: `## ticket`, `## plan`, `## drafts`, `## outputs`, `## log`. Status values and transitions: `~/Documents/code/orchestration/state-machine.md`.
+Body sections, in order: `## ticket`, `## plan`, `## drafts`, `## outputs`, `## log`. Status values and transitions: `~/code/orchestration/state-machine.md`.
 
 ### run  (`raw/runs/YYYY-MM-DD-run.md`, one per day)
 ```yaml
@@ -556,7 +556,7 @@ vault/
 │   └── _important/
 └── src/
 
-~ workflows and pipelines live externally at ~/Documents/code/ ~
+~ workflows and pipelines live externally at ~/code/ ~
 ~ slash commands: /work (work planner)  /assistant (personal planner) ~
 ```
 
@@ -775,10 +775,10 @@ Claude Code: connect the same MCPs in Claude Code (`claude mcp add`), or use the
 
 ## planner config
 
-After vault setup, set `vault_path` in the planner config for this vault — `~/Documents/code/planner/assistant/config.md` (personal) or `~/Documents/code/planner/work/config.md` (work):
+After vault setup, set `vault_path` in the planner config for this vault — `~/code/planner/assistant/config.md` (personal) or `~/code/planner/work/config.md` (work):
 
 ```
-- **vault_path:** ~/Documents/code/obsidian/<work-vault>
+- **vault_path:** ~/code/obsidian/<work-vault>
 ```
 
 ---

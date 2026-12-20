@@ -8,7 +8,7 @@
 
 AGENT_NAME="work-morning"
 ORCH_LABEL="orchestrator"
-WORK_DIR="$HOME/Documents/code"
+WORK_DIR="$HOME/code"
 # Per-laptop settings (planner name, morning sources): the defaults in
 # settings.example.env, overridden by settings.env if present (not in git)
 () {
@@ -202,7 +202,7 @@ start_worker() {
     # OpenCode's TUI takes no model flag, and the shared background service
     # ignores per-process config: give the worker its own server and inline
     # config with the tier's model. Inline config beats a project opencode.json
-    # (~/Documents/code has one for the orchestrator); a config file doesn't
+    # (~/code has one for the orchestrator); a config file doesn't
     local cfg=$(jq -cn --arg m "$(opencode_model "$2")" '{model: $m}')
     cmd=(env "OPENCODE_CONFIG_CONTENT=$cfg" opencode --standalone --prompt "$4")
   else

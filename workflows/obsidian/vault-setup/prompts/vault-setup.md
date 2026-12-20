@@ -1,7 +1,7 @@
 # vault-setup
 
 > Sets up a new Obsidian vault from scratch, or audits and migrates an existing vault to this structure.
-> Read `~/Documents/code/workflows/obsidian/vault-setup/context/reference.md` before proceeding — it contains the canonical structure, schemas, templates, and conventions.
+> Read `~/code/workflows/obsidian/vault-setup/context/reference.md` before proceeding — it contains the canonical structure, schemas, templates, and conventions.
 
 **Used by:** `obsidian` pipeline (vault-setup option)
 
@@ -9,7 +9,7 @@
 
 ## operating rules
 
-- Read `~/Documents/code/workflows/obsidian/vault-setup/context/reference.md` before proceeding — it is the single source of truth for this workflow
+- Read `~/code/workflows/obsidian/vault-setup/context/reference.md` before proceeding — it is the single source of truth for this workflow
 - Never create or modify files without explicit approval
 - Always propose before acting — present a full plan and wait for confirmation
 - Work through changes incrementally — never apply a large batch without a clear summary first
@@ -45,7 +45,7 @@ Ask the following questions before taking any action. Wait for all answers befor
 
 Skip this phase for greenfield — go directly to phase 3.
 
-Using the output from context gathering and the canonical structure in `~/Documents/code/workflows/obsidian/vault-setup/context/reference.md`:
+Using the output from context gathering and the canonical structure in `~/code/workflows/obsidian/vault-setup/context/reference.md`:
 
 - Compare the existing structure against the target structure
 - Check each component: folders, templates, AGENTS.md, me.md, home.md, maps, hubs
@@ -66,14 +66,14 @@ Using the output from context gathering and the canonical structure in `~/Docume
 
 ### greenfield — apply in this order, one step at a time with approval at each
 
-1. Run `~/Documents/code/workflows/obsidian/vault-setup/tools/scaffold-vault.sh <vault-root> <personal|work>` to create all folders
-2. Create `raw/templates/` files — use templates from `~/Documents/code/workflows/obsidian/vault-setup/context/reference.md`, adapt to vault type (personal vs work) and active domains
-3. Create `AGENTS.md` — use the template from `~/Documents/code/workflows/obsidian/vault-setup/context/reference.md`, fill in vault tree and active schemas only
-4. Create `me.md` — use the template from `~/Documents/code/workflows/obsidian/vault-setup/context/reference.md`, prompt the user for their identity, work, and focus details
+1. Run `~/code/workflows/obsidian/vault-setup/tools/scaffold-vault.sh <vault-root> <personal|work>` to create all folders
+2. Create `raw/templates/` files — use templates from `~/code/workflows/obsidian/vault-setup/context/reference.md`, adapt to vault type (personal vs work) and active domains
+3. Create `AGENTS.md` — use the template from `~/code/workflows/obsidian/vault-setup/context/reference.md`, fill in vault tree and active schemas only
+4. Create `me.md` — use the template from `~/code/workflows/obsidian/vault-setup/context/reference.md`, prompt the user for their identity, work, and focus details
 5. Create `CLAUDE.md` — single line: `@AGENTS.md`
-6. Create `home.md` — use queries from `~/Documents/code/workflows/obsidian/vault-setup/context/reference.md`, embed active hubs only
+6. Create `home.md` — use queries from `~/code/workflows/obsidian/vault-setup/context/reference.md`, embed active hubs only
 7. Create hub and map files for each active domain — follow the hub/raw/maps pattern
-8. Wire the vault to its planner: set `vault_path` in `~/Documents/code/planner/assistant/config.md` (personal) or `~/Documents/code/planner/work/config.md` (work). The `/assistant` and `/work` shims in `~/.dotfiles` are the only slash commands; they reach every workflow and pipeline.
+8. Wire the vault to its planner: set `vault_path` in `~/code/planner/assistant/config.md` (personal) or `~/code/planner/work/config.md` (work). The `/assistant` and `/work` shims in `~/dotfiles` are the only slash commands; they reach every workflow and pipeline.
 9. Final check: open `home.md` mentally and confirm all embeds and queries are consistent
 
 ### migration — apply in this order, one section at a time with approval at each

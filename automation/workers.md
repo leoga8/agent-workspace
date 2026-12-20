@@ -21,7 +21,7 @@ Every worker prompt ends with the two lines `orchestration/tickets/prompts/ticke
 ## one worker
 
 ```sh
-W=~/Documents/code/automation/rex-worker.sh
+W=~/code/automation/rex-worker.sh
 $W start <name> <tier> <root> "<worker prompt>" --<you> --result <result file>
 $W wait <name> 600        # prints the state; working = timed out, wait again
 ```

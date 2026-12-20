@@ -29,7 +29,7 @@ In the note, find the `## <source>` heading. The `>` line right below it says wh
 
 ### 2. fetch
 
-Use the source's connector per `~/Documents/code/planner/sources.md` and the hint:
+Use the source's connector per `~/code/planner/sources.md` and the hint:
 
 | source | fetch |
 |--------|-------|

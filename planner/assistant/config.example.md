@@ -4,7 +4,7 @@
 
 ---
 
-- **root:** ~/Documents/code
+- **root:** ~/code
 - **vault_path:** ~/path/to/your/personal/vault
 - **tickets_path:** <vault_path>/raw/tickets
 - **domains:** obsidian, code, database, meta

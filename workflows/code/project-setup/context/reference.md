@@ -7,12 +7,12 @@ Used by the project-setup workflow as a self-contained reference.
 
 ## portability — using this workflow on any machine
 
-This workflow folder is fully self-contained. You do not need an Obsidian vault or any other context to use it. The workflows live at `~/Documents/code/workflows/` (the workspace repo), and the planners in `~/.dotfiles` route to them.
+This workflow folder is fully self-contained. You do not need an Obsidian vault or any other context to use it. The workflows live at `~/code/workflows/` (the workspace repo), and the planners in `~/dotfiles` route to them.
 
 ### folder structure
 
 ```
-~/Documents/code/workflows/code/project-setup/
+~/code/workflows/code/project-setup/
 ├── prompts/project-setup.md
 ├── tools/scaffold-project.sh
 ├── tools/init-git.sh
@@ -25,10 +25,10 @@ Ask a planner (e.g. `/assistant set up a new project`) in any Claude Code or Ope
 
 ### on a new machine
 
-Clone the workspace repo into `~/Documents/code` (see its README); this workflow comes with it. Stow `~/.dotfiles` to get the `code` pipeline shim:
+Clone the workspace repo into `~/code` (see its README); this workflow comes with it. Stow `~/dotfiles` to get the `code` pipeline shim:
 
 ```bash
-cd ~/.dotfiles
+cd ~/dotfiles
 stow --no-folding --target=$HOME claude
 stow --no-folding --target=$HOME opencode
 ```
@@ -36,7 +36,7 @@ stow --no-folding --target=$HOME opencode
 Then, **each time you want a new project**, ask the planner to set up a new project. The workflow asks for the project name, language, and destination path, and creates the new project folder wherever you specify.
 
 ```
-~/Documents/code/workflows/    ← permanent, in the workspace repo (the recipe)
+~/code/workflows/    ← permanent, in the workspace repo (the recipe)
 
 ~/projects/my-cli-tool/        ← created by project-setup (a meal)
 ~/projects/my-agent/           ← created by project-setup again (another meal)

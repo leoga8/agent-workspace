@@ -10,6 +10,7 @@
 - If `<root>/RULES.md` exists, read and follow it
 - If a required config value is a placeholder, ask the user for it, save it to the config, and confirm before continuing
 - **Paths:** every path in this document is written `<root>/...`. Paths inside workflow and pipeline prompts are either absolute (`~/Documents/code/...`) or relative to `<root>` (e.g. `workflows/<domain>/...`) — resolve relative ones against `<root>`
+- On a machine where the workspace lives at `~/code`, read `~/Documents/code` in this document as `~/code`.
 - Never run a workflow or pipeline without first saying which one and why, and getting confirmation
 - Never modify files without explicit approval — the target workflow's own approval points still apply
 - Never post comments or change status in an external system without explicit approval — draft first (see **5. outbound updates**)

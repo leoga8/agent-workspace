@@ -55,7 +55,7 @@ fi
 
 # The orchestrator, at low effort: Sonnet in Claude Code and in OpenCode (the
 # Claude Agent login, same subscription). OpenCode has no model flag for its TUI, so
-# ~/Documents/code/opencode.json sets it there
+# ~/code/opencode.json sets it there
 if [[ "$TOOL" == opencode ]]; then
   ORCHESTRATOR=(opencode --prompt "$PROMPT")
 else

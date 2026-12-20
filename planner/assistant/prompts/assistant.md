@@ -7,8 +7,8 @@
 ## setup
 
 - **name:** `assistant`
-- **config:** `~/Documents/code/planner/assistant/config.md`
-- **core rules:** read and follow `~/Documents/code/planner/core.md`
+- **config:** `~/code/planner/assistant/config.md`
+- **core rules:** read and follow `~/code/planner/core.md`
 
 ---
 

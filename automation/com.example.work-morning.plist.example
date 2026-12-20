@@ -20,7 +20,7 @@
     <key>ProgramArguments</key>
     <array>
         <string>/bin/zsh</string>
-        <string>/Users/YOU/Documents/code/automation/work-morning.sh</string>
+        <string>/Users/YOU/code/automation/work-morning.sh</string>
     </array>
     <key>StartCalendarInterval</key>
     <dict>

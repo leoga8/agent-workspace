@@ -37,14 +37,14 @@ Wait for the user's choice, then load and follow the corresponding workflow or p
 
 | choice | file |
 |--------|------|
-| 1 / spec | `~/Documents/code/workflows/code/spec/prompts/spec.md` |
-| 2 / write | `~/Documents/code/workflows/code/write/prompts/write.md` |
-| 3 / review | `~/Documents/code/workflows/code/review-code/prompts/review-code.md` |
-| 4 / refactor | `~/Documents/code/workflows/code/refactor/prompts/refactor.md` |
-| 5 / test | `~/Documents/code/workflows/code/test/prompts/test.md` |
-| 6 / project-setup | `~/Documents/code/workflows/code/project-setup/prompts/project-setup.md` |
-| 7 / implement | `~/Documents/code/pipelines/code/implement/prompts/implement.md` |
-| 8 / develop | `~/Documents/code/pipelines/code/develop/prompts/develop.md` |
+| 1 / spec | `~/code/workflows/code/spec/prompts/spec.md` |
+| 2 / write | `~/code/workflows/code/write/prompts/write.md` |
+| 3 / review | `~/code/workflows/code/review-code/prompts/review-code.md` |
+| 4 / refactor | `~/code/workflows/code/refactor/prompts/refactor.md` |
+| 5 / test | `~/code/workflows/code/test/prompts/test.md` |
+| 6 / project-setup | `~/code/workflows/code/project-setup/prompts/project-setup.md` |
+| 7 / implement | `~/code/pipelines/code/implement/prompts/implement.md` |
+| 8 / develop | `~/code/pipelines/code/develop/prompts/develop.md` |
 
 ---
 

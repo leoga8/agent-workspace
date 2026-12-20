@@ -2,7 +2,7 @@
 """
 vault_notes.py — Shared, read-only parsers for the work vault (runs, tickets, notes).
 Stdlib only. Used by vault.py.
-Call configure(root) first when the work folder isn't ~/Documents/code.
+Call configure(root) first when the work folder isn't ~/code.
 """
 import glob
 import json
@@ -13,7 +13,7 @@ import time
 from datetime import date, datetime
 from pathlib import Path
 
-def read_settings(work_dir=Path.home() / "Documents/code"):
+def read_settings(work_dir=Path.home() / "code"):
     """automation/settings.env over settings.example.env (KEY=value lines, as lib.zsh reads them)."""
     out = {"PLANNER": "work", "MORNING_SOURCES": "linear helpscout slack"}
     for name in ("settings.example.env", "settings.env"):
@@ -27,7 +27,7 @@ def read_settings(work_dir=Path.home() / "Documents/code"):
                 out[m.group(1)] = m.group(2).strip().strip('"\'')
     return out
 
-WORK_DIR   = Path.home() / "Documents/code"
+WORK_DIR   = Path.home() / "code"
 ORIG_DIR   = Path.home() / "Documents/code"   # root the copied config.md points at
 PLANNER    = read_settings(WORK_DIR)["PLANNER"]
 CONFIG     = WORK_DIR / f"planner/{PLANNER}/config.md"

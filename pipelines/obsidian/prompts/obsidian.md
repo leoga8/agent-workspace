@@ -33,11 +33,11 @@ Wait for the user's choice, then load and follow the corresponding workflow:
 
 | choice | workflow |
 |--------|----------|
-| 1 / daily-open | `~/Documents/code/workflows/obsidian/daily-open/prompts/hello.md` |
-| 2 / wrap-up | `~/Documents/code/workflows/obsidian/vault-update/prompts/update.md` |
-| 3 / inbox | `~/Documents/code/workflows/obsidian/inbox-process/prompts/inbox.md` |
-| 4 / bills | `~/Documents/code/workflows/obsidian/bills/prompts/bills.md` |
-| 5 / vault-setup | `~/Documents/code/workflows/obsidian/vault-setup/prompts/vault-setup.md` |
+| 1 / daily-open | `~/code/workflows/obsidian/daily-open/prompts/hello.md` |
+| 2 / wrap-up | `~/code/workflows/obsidian/vault-update/prompts/update.md` |
+| 3 / inbox | `~/code/workflows/obsidian/inbox-process/prompts/inbox.md` |
+| 4 / bills | `~/code/workflows/obsidian/bills/prompts/bills.md` |
+| 5 / vault-setup | `~/code/workflows/obsidian/vault-setup/prompts/vault-setup.md` |
 
 Before loading the workflow, ask for the vault root path if it is not already known from context.
 

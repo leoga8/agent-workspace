@@ -76,5 +76,5 @@ Orchestration never sends anything outside the vault on its own.
   ```
   - [ ] <source>: <action> — <content or target status>
   ```
-- Only drafts the user explicitly approves are sent (tick the box or approve in chat), per `~/Documents/code/planner/sources.md`. After sending, change `- [ ]` to `- [x]` and add the time.
+- Only drafts the user explicitly approves are sent (tick the box or approve in chat), per `~/code/planner/sources.md`. After sending, change `- [ ]` to `- [x]` and add the time.
 - This stays in place until the user explicitly changes this policy.

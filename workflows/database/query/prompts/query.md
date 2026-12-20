@@ -12,7 +12,7 @@
 - `*-schema.csv` files are the source of truth — ERDs are derived from them
 - ERDs provide relationship context from same-CSV inferred refs and explicit aliases maintained by database → refresh-erd
 - Not every `_id` column is a join key; some are external or business reference IDs and intentionally remain plain columns in the ERD
-- Read the style query, `~/Documents/code/workflows/database/context/query-style.sql` (your own, not in git), or `example-query.sql` beside it when there is none, and follow its style exactly — casing, indentation, aliasing, join format, line breaks, and any other conventions it demonstrates
+- Read the style query, `~/code/workflows/database/context/query-style.sql` (your own, not in git), or `example-query.sql` beside it when there is none, and follow its style exactly — casing, indentation, aliasing, join format, line breaks, and any other conventions it demonstrates
 - Queries may span tables from multiple schemas — always confirm scope before building
 - Never assume joins, column meanings, filters, business definitions, date semantics, statuses, or aggregation grain
 - If there is any ambiguity, ask for human feedback before writing SQL
@@ -42,9 +42,9 @@
 
 Run this at the start of every session before any other step.
 
-1. List all `*-schema.csv` files in `~/Documents/code/workflows/database/context/` (excluding `example-*`)
+1. List all `*-schema.csv` files in `~/code/workflows/database/context/` (excluding `example-*`)
 2. If none exist: ask the user to export their Snowflake information_schema to `<something>-schema.csv`, place it in that folder, and ask the planner to run database → refresh-erd to generate the ERD — then stop
-3. Ask which schemas apply to this session (can select multiple). If `~/Documents/code/workflows/database/context/default-schemas.md` exists, recommend the schemas it names for this kind of query
+3. Ask which schemas apply to this session (can select multiple). If `~/code/workflows/database/context/default-schemas.md` exists, recommend the schemas it names for this kind of query
 4. Allow manually mentioned `raw` tables when the user provides them, but do not require or expect raw schemas to be modeled in the ERD
 5. For each selected CSV, check whether a corresponding `*-erd.dbml` exists, falling back to `*-erd.md` if needed:
    - If it exists: load it

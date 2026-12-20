@@ -5,9 +5,9 @@ Claude Code and OpenCode. Stdlib only, read-only.
 Shows which kind of session spent them: the orchestrator, other sessions
 (Rex worker tabs, your own), subagents, the hourly ticket checks and other
 one-shot runs.
-Usage: python3 ~/Documents/code/automation/token-report.py [YYYY-MM-DD] [--root DIR] [--all]
+Usage: python3 ~/code/automation/token-report.py [YYYY-MM-DD] [--root DIR] [--all]
   date    default today
-  --root  work folder (default ~/Documents/code); only sessions started under it count
+  --root  work folder (default ~/code); only sessions started under it count
   --all   every session that day, whatever folder it started in
 """
 import argparse
@@ -152,7 +152,7 @@ KIND_ORDER = ["orchestrator", "session", "subagent", "ticket check", "one-shot"]
 def main():
     ap = argparse.ArgumentParser(description="Tokens used by the work agent on one day")
     ap.add_argument("day", nargs="?", default=date.today().isoformat())
-    ap.add_argument("--root", default="~/Documents/code")
+    ap.add_argument("--root", default="~/code")
     ap.add_argument("--all", action="store_true")
     a = ap.parse_args()
     day, root = date.fromisoformat(a.day), Path(a.root).expanduser()

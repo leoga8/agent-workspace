@@ -18,17 +18,17 @@
 ## steps
 
 ### 1. process inbox
-- Run `~/Documents/code/workflows/obsidian/inbox-process/tools/list-inbox.sh <vault-root>`
+- Run `~/code/workflows/obsidian/inbox-process/tools/list-inbox.sh <vault-root>`
 - If empty: note it and proceed to step 2
-- If files found: follow the full inbox-process workflow (`~/Documents/code/workflows/obsidian/inbox-process/prompts/inbox.md`) — classify, validate frontmatter, present summary table, move after confirmation
+- If files found: follow the full inbox-process workflow (`~/code/workflows/obsidian/inbox-process/prompts/inbox.md`) — classify, validate frontmatter, present summary table, move after confirmation
 
 ### 2. create today's daily note
-- Run `~/Documents/code/workflows/obsidian/daily-open/tools/check-daily-exists.sh <vault-root>` to check if today's note exists at `raw/daily/YYYY/MM/YYYY-MM-DD.md` (substitute actual date)
+- Run `~/code/workflows/obsidian/daily-open/tools/check-daily-exists.sh <vault-root>` to check if today's note exists at `raw/daily/YYYY/MM/YYYY-MM-DD.md` (substitute actual date)
 - If it exists: note it and proceed to step 3
 - If it does not exist:
   - Warn the user
-  - Ask: create it now using `~/Documents/code/workflows/obsidian/daily-open/tools/create-daily-note.sh <vault-root>`, or skip this step and proceed to step 3?
-  - If approved: run `~/Documents/code/workflows/obsidian/daily-open/tools/create-daily-note.sh <vault-root>` — creates the note at the correct nested path from `raw/templates/daily.md` with today's date filled in
+  - Ask: create it now using `~/code/workflows/obsidian/daily-open/tools/create-daily-note.sh <vault-root>`, or skip this step and proceed to step 3?
+  - If approved: run `~/code/workflows/obsidian/daily-open/tools/create-daily-note.sh <vault-root>` — creates the note at the correct nested path from `raw/templates/daily.md` with today's date filled in
   - Confirm creation before proceeding
 
 ### 3. overdue check
@@ -54,10 +54,10 @@
 
 ### 6. monthly bills reminder
 - Ask: is this the personal vault or the work vault? If work: skip (bills only go in the personal vault)
-- Run `~/Documents/code/workflows/obsidian/bills/tools/check-existing-bills.sh <vault-root>` for the current month
+- Run `~/code/workflows/obsidian/bills/tools/check-existing-bills.sh <vault-root>` for the current month
 - If any bill notes for the current month already exist: skip (bills for this month were already created)
 - If none exist (whether or not today is the 1st):
-  - List the monthly and yearly bills due this month from `~/Documents/code/workflows/obsidian/bills/context/vendors.txt`
+  - List the monthly and yearly bills due this month from `~/code/workflows/obsidian/bills/context/vendors.txt`
   - Ask: create this month's bills now (run obsidian → bills), or skip?
   - Do not create anything without confirmation
 
@@ -66,4 +66,4 @@
 - If none: skip
 - Present as a table: ticket → status → due → planner
 - Ask which (if any) to add under `## tickets` in today's daily note as `[[<id>]]` links, and add the approved ones
-- Then ask: run them now? If yes, hand off to the ticket's planner in batch mode ("run the tickets in today's daily note") — `~/Documents/code/orchestration/tickets/prompts/tickets.md`
+- Then ask: run them now? If yes, hand off to the ticket's planner in batch mode ("run the tickets in today's daily note") — `~/code/orchestration/tickets/prompts/tickets.md`

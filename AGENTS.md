@@ -1,6 +1,6 @@
 Before anything else, read `RULES.md` in this folder and follow it.
 
-# ~/Documents/code (agent-workspace)
+# ~/code (agent-workspace)
 
 - This folder is the `agent-workspace` git repo, and its `.gitignore` is an allowlist.
   - **Framework files are tracked:** `automation/`, `orchestration/`, `planner/core.md`, `planner/sources.md`, `planner/assistant/`, the `code`/`database`/`meta`/`obsidian` pipelines and workflows, and `templates/`. Other laptops get changes to them with `git pull`.

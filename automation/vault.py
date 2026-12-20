@@ -7,7 +7,7 @@
 vault.py — Read-only Textual viewer for the work vault. Previews use Rich's markdown; `g` opens a note in glow's pager.
 Tabs: Attention (what needs you), Today's run, Runs, Tickets, Search (fzf over every note), Improve (the entries in <root>/self-improvement),
 and Calibrate (confidence scores against outcomes from raw/calibration.md, and the harden backlog; see automation/confidence.md).
-Usage: uv run ~/Documents/code/automation/vault.py [--root ~/Downloads/code]
+Usage: uv run ~/code/automation/vault.py [--root ~/Downloads/code]
 Settings (environment): VAULT_PREVIEW=rich|glow (default rich), VAULT_GLOW_STYLE, VAULT_GLOW_WIDTH (pager width, default 140), VAULT_EDITOR.
 """
 
@@ -1003,7 +1003,7 @@ class VaultApp(App):
 
 def main():
     ap = argparse.ArgumentParser(description="Read-only viewer for the work vault")
-    ap.add_argument("--root", default="~/Documents/code", help="work folder (default ~/Documents/code)")
+    ap.add_argument("--root", default="~/code", help="work folder (default ~/code)")
     args = ap.parse_args()
     vn.configure(args.root)
     vault = vn.read_vault_path()

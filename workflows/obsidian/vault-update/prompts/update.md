@@ -19,9 +19,9 @@
 ## steps
 
 ### 1. process inbox
-- Run `~/Documents/code/workflows/obsidian/inbox-process/tools/list-inbox.sh <vault-root>`
+- Run `~/code/workflows/obsidian/inbox-process/tools/list-inbox.sh <vault-root>`
 - If empty: note it and proceed to step 2
-- If files found: follow the full inbox-process workflow (`~/Documents/code/workflows/obsidian/inbox-process/prompts/inbox.md`) — classify, validate frontmatter, present summary table, move after confirmation
+- If files found: follow the full inbox-process workflow (`~/code/workflows/obsidian/inbox-process/prompts/inbox.md`) — classify, validate frontmatter, present summary table, move after confirmation
 
 ### 2. review today's session
 - Look for today's daily note at `raw/daily/YYYY/MM/YYYY-MM-DD.md` (substitute actual date)
@@ -48,7 +48,7 @@
 - Propose any corrections
 
 ### 5. check workflows for drift
-- Scan `~/Documents/code/workflows/` directory structure
+- Scan `~/code/workflows/` directory structure
 - Verify AGENTS.md references to workflows/pipelines are still accurate
 - Flag any new workflow folders that don't have a corresponding pipeline option
 - Propose any corrections after confirmation

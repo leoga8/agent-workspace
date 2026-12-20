@@ -16,7 +16,7 @@ did()  { echo "  done  $1" }
 
 echo "Tools"
 for t in claude opencode uv jq glow rg stow; do
-  (( $+commands[$t] )) && ok "$t" || miss "$t: brew install $t (see ~/.dotfiles bootstrap)"
+  (( $+commands[$t] )) && ok "$t" || miss "$t: brew install $t (see ~/dotfiles bootstrap)"
 done
 has_rex && ok "Rex" || echo "  --    Rex not installed (optional: without it, work-morning.sh runs in the terminal)"
 
@@ -62,11 +62,11 @@ for cfg in "$ROOT"/planner/*/config.md(N); do
   fi
 done
 
-echo "\nShims (from ~/.dotfiles)"
+echo "\nShims (from ~/dotfiles)"
 for name in assistant "$PLANNER"; do
   for dir in ~/.claude/commands ~/.opencode/commands; do
     [[ -f "$dir/$name.md" ]] && ok "${dir/#$HOME/~}/$name.md" ||
-      miss "${dir/#$HOME/~}/$name.md: add it to ~/.dotfiles and restow (one line: @~/Documents/code/planner/$name/prompts/$name.md)"
+      miss "${dir/#$HOME/~}/$name.md: add it to ~/dotfiles and restow (one line: @~/code/planner/$name/prompts/$name.md)"
   done
 done
 

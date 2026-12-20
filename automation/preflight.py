@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path.home() / "Documents/code"
+ROOT = Path.home() / "code"
 WRITE_VERBS = ("PUT", "POST", "PATCH", "DELETE")
 KINDS = ("run", "ask", "think")
 REQUIRED = {"run": ("do", "expect", "on_fail"), "ask": ("ask", "save"), "think": ("do", "expect")}

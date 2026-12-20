@@ -1,6 +1,6 @@
 # agent-workspace
 
-The agent system that lives in `~/Documents/code`: planners you talk to in Claude Code or OpenCode, the workflows and pipelines they route to, ticket orchestration, and the scripts that run a work day (an orchestrator with worker tabs in Rex, hourly ticket checks, a vault viewer and a token report).
+The agent system that lives in `~/code`: planners you talk to in Claude Code or OpenCode, the workflows and pipelines they route to, ticket orchestration, and the scripts that run a work day (an orchestrator with worker tabs in Rex, hourly ticket checks, a vault viewer and a token report).
 
 This repo holds the **framework** only. Anything tied to a job stays on that laptop, outside git:
 - the job's planner
@@ -35,19 +35,19 @@ Pairs with [dotfiles](https://github.com/leoga8/dotfiles), which installs the to
 1. Install the dotfiles (tools and shims).
 2. Clone and set up:
    ```zsh
-   git clone https://github.com/<you>/agent-workspace.git ~/Documents/code
-   ~/Documents/code/setup.zsh --check      # what's missing
-   ~/Documents/code/setup.zsh              # creates configs, builds vaults, installs the safety hook
+   git clone https://github.com/<you>/agent-workspace.git ~/code
+   ~/code/setup.zsh --check      # what's missing
+   ~/code/setup.zsh              # creates configs, builds vaults, installs the safety hook
    ```
 3. Fill in each `planner/*/config.md` (mainly `vault_path`). Then create the job planner with `/assistant create a new planner`, named after `PLANNER` in `automation/settings.example.env` (`work`).
 4. Put the job's terms (company, customers, ticket keys) in `automation/safety-terms.txt`, so the pre-commit check blocks them.
 
-## adopting the repo in an existing ~/Documents/code
+## adopting the repo in an existing ~/code
 
 When the folder already has job content, you can't clone into it. Adopt the repo in place instead. Only tracked framework files change; ignored job folders are never touched.
 
 ```zsh
-cd ~/Documents/code
+cd ~/code
 git init && git remote add origin https://github.com/<you>/agent-workspace.git
 git fetch && git reset origin/main && git branch -u origin/main   # no --hard: no files move yet
 git status                              # the framework files that differ
@@ -76,7 +76,7 @@ To rename a job planner on a laptop, run `automation/rename-planner.zsh <old> <n
 
 > Moved here from the dotfiles README, so there is one copy.
 
-The automation logic lives **outside this repo** at `~/Documents/code/`, which is its own git repo, [agent-workspace](https://github.com/leoga8/agent-workspace) (private). It tracks only the framework, and job content stays local to each machine. This repo tracks the one-line slash-command shims that point into it. To set up `~/Documents/code` on a new machine, follow the agent-workspace README.
+The automation logic lives **outside this repo** at `~/code/`, which is its own git repo, [agent-workspace](https://github.com/leoga8/agent-workspace) (private). It tracks only the framework, and job content stays local to each machine. This repo tracks the one-line slash-command shims that point into it. To set up `~/code` on a new machine, follow the agent-workspace README.
 
 ### Layers
 
@@ -91,7 +91,7 @@ The automation logic lives **outside this repo** at `~/Documents/code/`, which i
 Each layer is a **flat top-level sibling**, split by domain inside. Layers are not nested by call order: pipelines still work without a planner, planners/orchestration are cross-domain, and new layers never move existing paths.
 
 ```
-~/Documents/code/
+~/code/
 ├── workflows/          # by domain: obsidian, code, database, meta (+ solutions on the work laptop)
 │   └── <domain>/<name>/{prompts,context,tools}   # context/ = static reference only; no data/ folders
 ├── pipelines/          # by domain, prompts only: obsidian, code (+ implement, develop), database, meta/scaffold
@@ -113,7 +113,7 @@ Each layer is a **flat top-level sibling**, split by domain inside. Layers are n
 | `/work` | `planner/work` | work — domains, vault and ticket sources in `planner/work/config.md` |
 | `/solutions` | `planner/work` | alias of `/work`; the name teammates use in the shared repo |
 
-Talk to them in natural language (`/assistant write tests for src/foo.py`, `/work process today's tickets`). On every call a planner globs `~/Documents/code/*/**/prompts/*.md` and reads each file's `# title`, `>` description and optional `tier`/`approval` frontmatter, so **new workflows, pipelines, planners and orchestrations need no new shims** — only their domain listed in the planner config. With no request it shows a menu of everything in scope, including creating new workflows/pipelines/planners/orchestrations (via the `meta` scaffold).
+Talk to them in natural language (`/assistant write tests for src/foo.py`, `/work process today's tickets`). On every call a planner globs `~/code/*/**/prompts/*.md` and reads each file's `# title`, `>` description and optional `tier`/`approval` frontmatter, so **new workflows, pipelines, planners and orchestrations need no new shims** — only their domain listed in the planner config. With no request it shows a menu of everything in scope, including creating new workflows/pipelines/planners/orchestrations (via the `meta` scaffold).
 
 Both shims are shared on every machine. A machine without a planner's content (e.g. `/work` on the personal laptop) simply has nothing in scope for it. A new planner = new shim pair, created by the `new-planner` scaffold.
 
@@ -131,9 +131,9 @@ Plan steps carry a tier that sets the model and effort of the worker that runs t
 
 OpenCode reaches Claude through the **Claude Agent** login (`opencode auth login`, then Claude Agent), which uses the Anthropic subscription: no API key. It only offers the aliases (`haiku`, `sonnet`, `opus`, `fable`), which resolve to the latest models; full ids like `claude-opus-5-5` are unavailable. OpenCode and Claude Code share the subscription's usage. If it runs out, pick an OpenAI model in OpenCode by hand (needs the ChatGPT login).
 
-The work orchestrator itself runs at low effort: on sonnet in Claude Code (`claude --model sonnet --effort low`), and on the same model in OpenCode, set by `~/Documents/code/opencode.json` (`"model": "claude-agent/sonnet#low"`, stowed from the `opencode` package). `~/Documents/code/automation/work-morning.sh [--claudecode | --opencode]` starts it.
+The work orchestrator itself runs at low effort: on sonnet in Claude Code (`claude --model sonnet --effort low`), and on the same model in OpenCode, set by `~/code/opencode.json` (`"model": "claude-agent/sonnet#low"`, stowed from the `opencode` package). `~/code/automation/work-morning.sh [--claudecode | --opencode]` starts it.
 
-In Rex, each step runs as its own tab, running the same agent as the orchestrator (Claude Code, or OpenCode with the tier agent's model), started by `~/Documents/code/automation/rex-worker.sh` (see `automation/workers.md`), so you can switch to a worker to watch or answer it. Elsewhere (no Rex, teammates) steps run as in-process subagents with the same model and effort.
+In Rex, each step runs as its own tab, running the same agent as the orchestrator (Claude Code, or OpenCode with the tier agent's model), started by `~/code/automation/rex-worker.sh` (see `automation/workers.md`), so you can switch to a worker to watch or answer it. Elsewhere (no Rex, teammates) steps run as in-process subagents with the same model and effort.
 
 ### Tickets hold all per-case files
 
