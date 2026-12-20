@@ -28,7 +28,7 @@ def read_settings(work_dir=Path.home() / "code"):
     return out
 
 WORK_DIR   = Path.home() / "code"
-ORIG_DIR   = Path.home() / "Documents/code"   # root the copied config.md points at
+ORIG_DIR   = Path.home() / "code"   # root the copied config.md points at
 PLANNER    = read_settings(WORK_DIR)["PLANNER"]
 CONFIG     = WORK_DIR / f"planner/{PLANNER}/config.md"
 AGENT_NAME = "work-morning"                    # Rex session label, as in lib.zsh
@@ -55,7 +55,7 @@ def read_vault_path():
         m = re.search(r'\*\*vault_path:\*\*\s*(.+)', text)
         if m:
             p = Path(os.path.expanduser(m.group(1).strip()))
-            # config.md may come from another machine: remap ~/Documents/code → WORK_DIR
+            # config.md may come from another machine: remap ~/code → WORK_DIR
             try:
                 return WORK_DIR / p.relative_to(ORIG_DIR)
             except ValueError:
