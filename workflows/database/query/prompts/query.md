@@ -1,3 +1,8 @@
+---
+hardened: 2026-12-21
+determinism: 3/11
+---
+
 # query
 
 > Builds SQL queries from natural language using schema CSVs and auto-generated DBML ERDs as reference.
@@ -25,16 +30,7 @@
 
 ## SQL style
 
-- Use lower case SQL keywords
-- Use short table aliases
-- Use trailing commas
-- Include a semicolon on its own final line
-- Preserve the `where 1=1` style so filters can be toggled easily
-- Prefer joins formatted like the style query
-- Prefer CTEs when they improve readability or avoid repeated logic
-- Avoid nested queries unless required for correctness or performance
-- Add comments for useful toggleable filters or non-obvious logic
-- Do not add a default `limit`
+Follow `~/code/workflows/database/shared/sql-style.md`, shared with the optimize workflow, together with the style query named in the operating rules.
 
 ---
 
@@ -42,39 +38,78 @@
 
 Run this at the start of every session before any other step.
 
-1. List all `*-schema.csv` files in `~/code/workflows/database/context/` (excluding `example-*`)
-2. If none exist: ask the user to export their Snowflake information_schema to `<something>-schema.csv`, place it in that folder, and ask the planner to run database → refresh-erd to generate the ERD — then stop
-3. Ask which schemas apply to this session (can select multiple). If `~/code/workflows/database/context/default-schemas.md` exists, recommend the schemas it names for this kind of query
-4. Allow manually mentioned `raw` tables when the user provides them, but do not require or expect raw schemas to be modeled in the ERD
-5. For each selected CSV, check whether a corresponding `*-erd.dbml` exists, falling back to `*-erd.md` if needed:
-   - If it exists: load it
-   - If it does not exist: tell the user to ask the planner to run database → refresh-erd first, then stop
-6. Read the style query before writing any SQL
-7. Confirm which CSVs, ERDs, and style reference are loaded before proceeding
+### 1. list the schemas and ERDs
+- kind: run
+- do: `~/code/workflows/database/shared/tools/session-start.sh`
+- save: schemas = the table rows, style = the path on the style line, default_schemas = the path on the default-schemas line or -
+- expect: exit 0
+- on_fail: stop — on exit 2, ask the user to export their Snowflake information_schema to `<something>-schema.csv` in `~/code/workflows/database/context/` and to ask the planner to run database → refresh-erd to generate the ERD; on any other exit, report the message
+
+### 2. choose the schemas
+- kind: ask
+- ask: "Which schemas apply to this session? You can select several." Show {schemas}. When {default_schemas} is not `-`, recommend the schemas it names for this kind of query. The user may also mention `raw` tables by hand; do not require or expect raw schemas to be modeled in the ERD.
+- needs: schemas (step 1), default_schemas (step 1)
+- save: selected = the schema names joined with commas, raw_tables = any raw tables the user named
+
+### 3. check the ERDs of the selected schemas
+- kind: run
+- do: `~/code/workflows/database/shared/tools/session-start.sh --require {selected}`
+- needs: selected (step 2)
+- expect: exit 0
+- on_fail: stop ⏸ — tell the user to ask the planner to run database → refresh-erd first, then stop
+
+### 4. load the references
+- kind: run
+- do: read each selected schema's CSV, its ERD (`*-erd.dbml`, else `*-erd.md`) and the style query {style}
+- needs: selected (step 2), style (step 1)
+- save: csvs = the CSV contents, erds = the ERD contents, style_sql = the style query
+- expect: exit 0
+- on_fail: stop — report which file could not be read
+
+### 5. confirm what is loaded
+- kind: think
+- do: tell the user which CSVs, ERDs and style reference are loaded before going on
+- needs: selected (step 2), style (step 1)
+- expect: every loaded file is named
 
 ---
 
 ## steps
 
-### 1. understand the request
-- Ask what the user wants to query if not already specified
-- Clarify: query goal, required grain, entities involved, filters, date window, timestamp column, joins, aggregations, ordering, and whether safe/date filters are desired
-- If the query spans multiple schemas, confirm which ones are in scope
-- If the user mentions raw tables, ask for the fully qualified raw table names and any join keys needed
-- Do not proceed to SQL while any ambiguity remains
+### 6. understand the request
+- kind: ask
+- ask: "What do you want to query?" Skip what is already specified. Clarify: the query goal, the required grain, the entities involved, the filters, the date window, the timestamp column, the joins, the aggregations, the ordering, and whether safe or date filters are wanted. When the query spans several schemas, confirm which ones are in scope. When the user mentions raw tables, ask for the fully qualified raw table names and any join keys needed. Do not go on to SQL while any ambiguity remains.
+- needs: raw_tables (step 2)
+- save: request = the goal and the grain and the entities and the filters and the date window and the joins and the aggregations and the ordering the user gave
 
-### 2. map to schema
-- Use the CSV as the authoritative source for column names, types, and nullability
-- Use the ERD for relationship context (inferred FKs, cardinality)
-- Identify relevant tables and relationships
-- Flag any ambiguities, including multiple possible join paths, unclear column meanings, unclear date semantics, unclear aggregation grain, or `_id` columns that are plain external/business references
-- Ask the user to resolve ambiguities before writing SQL
+### 7. map the request to the schema
+- kind: think
+- do: from {request}, {csvs} and {erds}, identify the relevant tables and relationships. The CSV is the authoritative source for column names, types and nullability; the ERD gives relationship context (inferred FKs, cardinality). Flag every ambiguity: multiple possible join paths, unclear column meanings, unclear date semantics, unclear aggregation grain, or `_id` columns that are plain external or business references.
+- needs: request (step 6), csvs (step 4), erds (step 4)
+- save: mapping = the tables and columns and joins, ambiguities = the open points
+- expect: every table and column named in {mapping} appears in a loaded CSV
 
-### 3. build the query
-- Write the query following the style query exactly
-- Add inline comments for non-obvious joins or filters
-- Present the query clearly
+### 8. resolve the ambiguities
+- kind: ask
+- ask: put each item of {ambiguities} to the user and wait for the answers. Skip when there are none. Do not write SQL before every ambiguity is resolved.
+- needs: ambiguities (step 7)
+- save: answers
 
-### 4. explain
-- Briefly describe what the query does
-- Flag only assumptions that were confirmed by the user or directly supported by the loaded CSV/ERD
+### 9. build the query
+- kind: think
+- do: write the query from {mapping} and {answers}, following {style_sql} exactly and the rules in `sql-style.md`. Add inline comments for non-obvious joins or filters. Present it clearly as a proposal.
+- needs: mapping (step 7), answers (step 8), style_sql (step 4)
+- save: draft_sql
+- expect: the query is SQL only, never executed, and follows the style: lower-case keywords, short aliases, trailing commas, `where 1=1`, no default `limit`, and a semicolon on its own final line
+
+### 10. confirm the query
+- kind: ask
+- ask: "Is this the final query, or what should change?" Apply the feedback and show it again until the user approves it.
+- needs: draft_sql (step 9)
+- save: final_sql
+
+### 11. explain
+- kind: think
+- do: briefly describe what {final_sql} does. Flag only assumptions that were confirmed by the user or are directly supported by the loaded CSV and ERD.
+- needs: final_sql (step 10)
+- expect: every assumption listed was confirmed by the user or comes from a loaded CSV or ERD
