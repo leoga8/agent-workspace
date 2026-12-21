@@ -2,7 +2,7 @@
 
 > Write a technical specification for a feature or task.
 
-**Used by:** `code` pipeline (spec option), and called by the implement pipeline
+**Used by:** `code` pipeline (spec option)
 
 ---
 

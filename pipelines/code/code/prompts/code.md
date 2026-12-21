@@ -25,26 +25,20 @@ Start by asking the user:
 
 > "What do you want to do?
 > 1. **spec**          — write a technical specification for a feature or task
-> 2. **write**         — write code from a spec or description
-> 3. **review**        — review code quality, correctness, and conventions
-> 4. **refactor**      — improve code structure without changing behavior
-> 5. **test**          — generate tests for existing code
-> 6. **project-setup** — bootstrap a new project with structure and conventions
-> 7. **implement**     — full cycle: spec → write → review → test → refactor
-> 8. **develop**       — fix/improve cycle: review → refactor → test"
+> 2. **review**        — review code quality, correctness, and conventions
+> 3. **refactor**      — improve code structure without changing behavior
+> 4. **test**          — generate tests for existing code
+> 5. **project-setup** — bootstrap a new project with structure and conventions"
 
-Wait for the user's choice, then load and follow the corresponding workflow or pipeline:
+Wait for the user's choice, then load and follow the corresponding workflow:
 
 | choice | file |
 |--------|------|
 | 1 / spec | `~/code/workflows/code/spec/prompts/spec.md` |
-| 2 / write | `~/code/workflows/code/write/prompts/write.md` |
-| 3 / review | `~/code/workflows/code/review-code/prompts/review-code.md` |
-| 4 / refactor | `~/code/workflows/code/refactor/prompts/refactor.md` |
-| 5 / test | `~/code/workflows/code/test/prompts/test.md` |
-| 6 / project-setup | `~/code/workflows/code/project-setup/prompts/project-setup.md` |
-| 7 / implement | `~/code/pipelines/code/implement/prompts/implement.md` |
-| 8 / develop | `~/code/pipelines/code/develop/prompts/develop.md` |
+| 2 / review | `~/code/workflows/code/review-code/prompts/review-code.md` |
+| 3 / refactor | `~/code/workflows/code/refactor/prompts/refactor.md` |
+| 4 / test | `~/code/workflows/code/test/prompts/test.md` |
+| 5 / project-setup | `~/code/workflows/code/project-setup/prompts/project-setup.md` |
 
 ---
 
