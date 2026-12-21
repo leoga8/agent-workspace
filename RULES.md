@@ -2,7 +2,7 @@
 
 > Every session in this workspace follows these rules, whatever the tool (Claude Code, OpenCode or another). Keep this file under 40 lines: it loads in every session and every worker.
 
-- **Ticket id first.** In a ticket context, every question or approval request starts with `[<ticket-id>]`, written exactly as the folder name (`linear-ABC-123`, `20261124-slug`), so it can be found in the vault.
+- **Ticket id first.** In a ticket context, every message to the user starts with `[<ticket-id>]`, written exactly as the folder name (`linear-ABC-123`, `20261124-slug`), so it can be found in the vault. This covers questions, approval requests, results and status updates. A message about several tickets is grouped by ticket, each group starting with its own `[<ticket-id>]` line. Check this before sending any message. Re-read this file after context compaction.
 - **Capture learnings** in `<root>/self-improvement/` (untracked). Write one file per learning, `YYYYMMDD-HHMMSS-<slug>.md`, with frontmatter `target:` (the file it would change), and `status: new`, then 2 to 5 lines: what happened and the suggested change.
   - Log when you finish a task, but only if there is something to record. Say so in one line.
   - Log a user correction ("no, don't do X") at once.

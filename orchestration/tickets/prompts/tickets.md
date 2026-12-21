@@ -21,7 +21,7 @@ approval: true
 - Never modify files outside `<tickets_path>` and the vault's `raw/runs/` folder, except through a step's own approval points, except `<root>/self-improvement/` (see step 7), and except the vault's `raw/calibration.md` and `raw/harden-backlog.md` (steps 4, 5 and 7)
 - Confidence scores, the calibration log and the would-auto-approve column follow `~/code/automation/confidence.md`. With `AUTO_APPROVE_MODE=off` (from `automation/settings.env`), skip the score column, the would-auto-approve column and the calibration log. No mode approves a ticket on its own yet: the user approves every ticket
 - Scores, the would-auto-approve answer, calibration rows and backlog lines are written only by `CAL` = `python3 ~/code/automation/calibration.py` and `H` = `python3 ~/code/automation/harden.py`, never by hand. The model decides only the three judgment deductions `CAL score` takes (`--judge`)
-- End every worker prompt you write with: "Start any question or approval request with `[<ticket-id>]`. End your result file with one extra line `learnings: <none | one line per learning: target file — what to change>`." The extra line is outside the result file's line limit.
+- End every worker prompt you write with: "Start every message to the user with `[<ticket-id>]`. End your result file with one extra line `learnings: <none | one line per learning: target file — what to change>`." The extra line is outside the result file's line limit.
 
 ---
 

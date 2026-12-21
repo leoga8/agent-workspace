@@ -16,7 +16,7 @@
 
 ## what a worker prompt adds
 
-Every worker prompt ends with the two lines `orchestration/tickets/prompts/tickets.md` gives: questions and approvals start with `[<ticket-id>]`, and the result file ends with a `learnings:` line. The caller reads that line and logs it in `self-improvement/` when the run closes. The worker never writes there itself.
+Every worker prompt ends with the two lines `orchestration/tickets/prompts/tickets.md` gives: every message to the user starts with `[<ticket-id>]`, and the result file ends with a `learnings:` line. The caller reads that line and logs it in `self-improvement/` when the run closes. The worker never writes there itself.
 
 ## one worker
 
