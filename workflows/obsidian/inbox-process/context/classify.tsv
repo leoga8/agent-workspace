@@ -1,0 +1,13 @@
+# tag	destination	required fields (comma separated)
+# Read by tools/classify-inbox.py. Only the types whose folder exists in the vault apply.
+# A destination with YYYY/MM is built from the note's `date` field.
+task	raw/tasks/	status,priority,due
+project	raw/projects/	status,priority,due
+book	raw/books/	author,status
+game	raw/games/	status
+mate	raw/mate/	type,rating
+case	raw/cases/	task,date
+bookmark	raw/bookmarks/	title,source
+bill	raw/bills/	date,vendor,amount,paid
+important	raw/_important/	
+daily	raw/daily/YYYY/MM/	

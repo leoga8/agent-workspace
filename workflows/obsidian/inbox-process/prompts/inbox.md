@@ -1,3 +1,8 @@
+---
+hardened: 2026-12-21
+determinism: 4/7
+---
+
 # inbox-process
 
 > Processes all files in the add/ inbox — classifies, validates frontmatter, and files each note into the correct raw/ subfolder.
@@ -17,65 +22,61 @@
 
 ---
 
-## tag → destination map
+## classification data
 
-Use this to classify each note based on its frontmatter tags. Only the types whose folder exists in this vault apply:
-
-| tag        | destination          |
-|------------|----------------------|
-| task       | raw/tasks/           |
-| project    | raw/projects/        |
-| book       | raw/books/           |
-| game       | raw/games/           |
-| mate       | raw/mate/            |
-| case       | raw/cases/           |
-| bookmark   | raw/bookmarks/       |
-| bill       | raw/bills/           |
-| important  | raw/_important/      |
-| daily      | raw/daily/YYYY/MM/   |
-| (none/ambiguous) | ask user to classify |
-
----
-
-## required fields per type
-
-Cross-check each note's frontmatter against these. Flag any missing required fields.
-
-| type      | required fields                                      |
-|-----------|------------------------------------------------------|
-| task      | status, priority, due                                |
-| project   | status, priority, due                                |
-| book      | author, status                                       |
-| game      | status                                               |
-| mate      | type, rating                                         |
-| case      | task, date                                           |
-| bookmark  | title, source                                        |
-| bill      | date, vendor, amount, paid                           |
-| important | (none required beyond tag)                           |
+The tag → destination map and the required fields per type are in `~/code/workflows/obsidian/inbox-process/context/classify.tsv`, one row per type: tag, destination, required fields. The classifier reads it, so edit it there. Only the types whose folder exists in this vault apply. Daily notes go to `raw/daily/YYYY/MM/`, built from the note's `date` field. A note with no tag, or with more than one mapped tag, needs classification.
 
 ---
 
 ## steps
 
-### 1. list inbox
-- Run `~/code/workflows/obsidian/inbox-process/tools/list-inbox.sh <vault-root>`
-- If empty: report and exit
-- If files found: proceed to step 2
+### 1. classify the inbox
+- kind: run
+- do: `python3 ~/code/workflows/obsidian/inbox-process/tools/classify-inbox.py <vault-root>`
+- save: table = the rows (file, type, destination, missing, status)
+- expect: exit 0
+- on_fail: stop — on exit 3 say "inbox is empty" and end cleanly; on any other exit report the message
 
-### 2. classify each file
-- Read each file's frontmatter and content
-- Match tags against the tag → destination map above
-- If tags are missing or ambiguous: infer type from content and filename, then ask the user to confirm the classification
-- Check required fields for the identified type — flag any that are missing or empty
+### 2. infer the unclear ones
+- kind: think
+- do: for each row in {table} with status `needs-classification`, read the note's content and filename and infer its type from the map in `classify.tsv`, or "unknown"
+- needs: table (step 1)
+- save: inferred = for each such file, the best-guess type and its destination
+- expect: every `needs-classification` row has an inferred type or "unknown"
 
-### 3. present summary
-- Show a table for all files: filename → type → destination → missing fields
-- For notes requiring user classification, list them separately with your best inference and ask for confirmation
-- Wait for approval before proceeding
+### 3. confirm the plan
+- kind: ask
+- ask: show one table for all files: filename → type → destination → missing fields. List the notes that need classification separately, with the inferred type, and ask the user to confirm or correct each. Wait for approval before acting.
+- needs: table (step 1), inferred (step 2)
+- save: approved = for each approved file, its final type, destination and missing fields; a file the user left out is not touched
 
-### 4. apply
-- For each approved file:
-  - If missing frontmatter fields: add them (with empty values for user to fill, except where a sensible default exists)
-  - Run `~/code/workflows/obsidian/inbox-process/tools/move-note.sh <vault-root> "<filename>" "<destination>"` to move the file
-  - Report each result
-- For daily notes: construct the correct nested path `raw/daily/YYYY/MM/` from the note's `date` field before moving
+### 4. add the missing fields
+- kind: think
+- do: for each file in {approved} with missing fields, add them to its frontmatter, with empty values for the user to fill except where a sensible default exists
+- needs: approved (step 3)
+- approval: yes — approved in step 3, whose table lists the fields
+- save: edited = the files changed
+- expect: each file in {edited} now has a key for every required field of its type
+
+### 5. check the fields
+- kind: run
+- do: `python3 ~/code/workflows/obsidian/inbox-process/tools/classify-inbox.py --check --keys-only --type <type> <vault-root> "<filename>"`, once per file in {approved}
+- needs: approved (step 3)
+- expect: exit 0
+- on_fail: stop — report the missing fields and do not move that file
+
+### 6. move the notes
+- kind: run
+- do: `~/code/workflows/obsidian/inbox-process/tools/move-note.sh <vault-root> "<filename>" "<destination>"`, once per file in {approved}; for a daily note the destination is `raw/daily/YYYY/MM/`, built from its `date` field
+- needs: approved (step 3)
+- approval: yes — approved in step 3
+- save: moved = the lines the script printed
+- expect: exit 0
+- on_fail: continue — the files are independent: report the failure for that file and go on with the next
+
+### 7. read the result back
+- kind: run
+- do: `test -f <vault-root>/<destination>/<filename> && test ! -f <vault-root>/add/<filename>`, once per file in {moved}
+- needs: moved (step 6)
+- expect: exit 0
+- on_fail: stop ⏸ — report the files that did not arrive and where they are
