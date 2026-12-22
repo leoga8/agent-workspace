@@ -1,3 +1,8 @@
+---
+hardened: 2026-12-21
+determinism: 3/6
+---
+
 # refresh-erd
 
 > Regenerates DBML ERD files from Snowflake information_schema CSV exports.
@@ -24,37 +29,42 @@
 
 ## steps
 
-### 1. identify CSVs to refresh
-- List all `*-schema.csv` files in `~/code/workflows/database/context/` excluding `example-*`
-- If none exist: ask the user to export their Snowflake information_schema and place one CSV per `database.schema` in that folder, then stop
-- Ask whether to refresh all CSVs or selected CSVs
+### 1. list the schema CSVs
+- kind: run
+- do: `~/code/workflows/database/shared/tools/session-start.sh` — it lists every `*-schema.csv` in `~/code/workflows/database/context/` except `example-*`, with whether each already has an ERD
+- save: schemas = the table rows (schema, csv, erd)
+- expect: exit 0
+- on_fail: stop — on exit 2, ask the user to export their Snowflake information_schema and place one CSV per `database.schema` in `~/code/workflows/database/context/`, then stop; on any other exit, report the message
 
-### 2. run the generator
-For the selected CSVs, run:
+### 2. choose what to refresh
+- kind: ask
+- ask: "Refresh all of these CSVs, or only some?" Show {schemas}.
+- needs: schemas (step 1)
+- save: selected = the schema names to refresh, each with its CSV file name
 
-```bash
-python3 ~/code/workflows/database/refresh-erd/tools/generate-erd.py <selected-schema.csv> [...]
-```
+### 3. run the generator
+- kind: run
+- do: `python3 ~/code/workflows/database/refresh-erd/tools/generate-erd.py <selected-schema.csv> [...]`, with the full path in `~/code/workflows/database/context/` of each selected CSV. For each CSV it writes `<name>-erd.dbml` and `<name>-erd.md` next to it.
+- needs: selected (step 2)
+- save: summary = the generator's output for each CSV (source, generated files, tables, columns, tables_with_id, objects_without_id, likely_view_like_objects, inferred_refs, unresolved_id_columns)
+- expect: exit 0
+- on_fail: stop — report the output
 
-The generator writes these files next to each source CSV:
+### 4. check the files were written
+- kind: run
+- do: `test -s ~/code/workflows/database/context/<name>-erd.dbml && test -s ~/code/workflows/database/context/<name>-erd.md`, once per selected schema
+- needs: selected (step 2)
+- expect: exit 0
+- on_fail: stop ⏸ — report which file is missing or empty
 
-```text
-<name>-erd.dbml
-<name>-erd.md
-```
+### 5. review the generator summary
+- kind: think
+- do: show the user the summary for each CSV in {summary}: the generated files, the table count, the column count, the tables with `id`, the objects without `id`, the likely view-like objects, the inferred FK count and the unresolved `_id` columns
+- needs: summary (step 3)
+- expect: every selected CSV has all eight items shown
 
-### 3. review the generator summary
-After generation, show the user the summary for each CSV:
-- Generated files
-- Table count
-- Column count
-- Tables with `id`
-- Objects without `id`
-- Likely view-like objects
-- Inferred FK count
-- Unresolved `_id` columns
-
-### 4. explain what changed
-- Confirm that the ERDs were regenerated from source CSVs
-- Highlight unresolved `_id` columns as relationships that need human judgment
-- Remind the user that ERD files are derived artifacts and should not be edited manually
+### 6. explain what changed
+- kind: think
+- do: confirm that the ERDs were regenerated from the source CSVs. Highlight the unresolved `_id` columns as relationships that need human judgment. Remind the user that ERD files are derived artifacts and should not be edited manually.
+- needs: summary (step 3)
+- expect: the confirmation, the unresolved `_id` columns (or "none") and the reminder are all given
