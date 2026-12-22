@@ -214,47 +214,34 @@ def calibrate_rows(vault):
                      f"backlog {path}", binfo, ""))
     return rows
 
-ATTENTION_COLS = [(" ", 1), "ID", ("Title", TITLE_W), "Why", "Due", "Upd"]
+ATTENTION_COLS = [(" ", 1), "ID", ("Title", TITLE_W), "Why", ("Ask", 40), "Due", "Upd"]
+
+def wrap_ask(ask):
+    lines = textwrap.wrap(ask, 40) or [""]
+    if len(lines) > 2:
+        lines = [lines[0], lines[1][:39] + "…"]
+    return Text("\n".join(lines), "dim")
 
 def attention_rows(vault, tickets):
-    """What needs you: failed, blocked, drafts to approve, overdue or due today, Linear out of step."""
-    found = []   # (priority, id, row)
-    today = date.today()
-    def row(t, key, why, style, search, info):
-        closed = t["status"] in vn.CLOSED_LOCAL
-        cells = [Text("●", style=STATUS_STYLE.get(t["status"], "dim")),
-                 Text(t["id"].removeprefix("linear-"), "dim" if closed else "bold"),
-                 wrap_title(t["title"], closed), Text(why, style),
+    """What is pending on you now, by id (vn.pending_on_you), then the self-improvement row."""
+    rows = []
+    for e in vn.pending_on_you(tickets):
+        t = e["ticket"]
+        cells = [Text("●", style=STATUS_STYLE.get(t["status"], "dim")), Text(e["shown"], "bold"),
+                 wrap_title(t["title"], False), Text(e["why"], e["style"]), wrap_ask(e["ask"]),
                  due_cell(t["due"], t["status"]), Text(vn.ago(t["updated"]), style="dim")]
-        return (key, cells, f"{t['id']} {search} {t['title']}".lower(), info, t.get("url", ""))
-    for t in tickets:
-        path   = ticket_path(vault, t["id"])
-        closed = t["status"] in vn.CLOSED_LOCAL
-        drafts = pending_drafts([t])
-        reasons = []   # (priority, text, style)
-        if drafts:   # one row per ticket, however many drafts it holds
-            reasons.append((2, f"draft · {drafts[0][1]['label']}"[:30] if len(drafts) == 1 else f"{len(drafts)} drafts", "yellow"))
-        if t["status"] == "failed":  reasons.append((0, "failed", "red"))
-        if t["status"] == "blocked": reasons.append((1, "blocked", "yellow"))
-        if t["status"] == "awaiting_approval" and not drafts: reasons.append((2, "approval", "yellow"))
-        if t["due"] and not closed and t["due"] < today:  reasons.append((3, "overdue", "red"))
-        if t["due"] and not closed and t["due"] == today: reasons.append((4, "due today", "yellow"))
-        if vn.external_mismatch(t): reasons.append((5, "≠ Linear", "yellow"))
-        if reasons:
-            reasons.sort()
-            found.append((reasons[0][0], t["id"], row(
-                t, str(path), " · ".join(r[1] for r in reasons), reasons[0][2],
-                " ".join(r[1] for r in reasons) + " " + " ".join(d["label"] for _, d in drafts),
-                {"kind": "ticket", "ticket": t})))
-    waiting = [f for f in improve_files() if improve_entry(f)["status"] == "new"]
-    if waiting:   # one row for the self-improvement entries a retro hasn't handled
+        path = ticket_path(vault, t["id"])
+        rows.append((str(path), cells, f"{t['id']} {e['search']} {t['title']}".lower(),
+                     {"kind": "ticket", "ticket": t}, t.get("url", "")))
+    waiting = vn.improve_waiting()
+    if waiting:   # one row for the self-improvement entries a retro hasn't handled; no id, so it stays last
         newest = waiting[0]
         cells = [Text("●", "yellow"), Text("—", "dim"), Text("Self-improvement"),
-                 Text(f"{len(waiting)} waiting", "yellow"), Text(""),
+                 Text(f"{len(waiting)} waiting", "yellow"), wrap_ask("run a retro"), Text(""),
                  Text(vn.ago(datetime.fromtimestamp(newest.stat().st_mtime)), style="dim")]
-        found.append((6, "~improve", (str(newest), cells, "self-improvement retro learnings waiting",
-                                      {"kind": "note", "path": newest}, "")))
-    return [r for _, _, r in sorted(found, key=lambda x: x[:2])]
+        rows.append((str(newest), cells, "self-improvement retro learnings waiting",
+                     {"kind": "note", "path": newest}, ""))
+    return rows
 
 SEARCH_COLS = [("Note", 24), ("Ln", 4), ("Match", 44)]
 
@@ -306,7 +293,7 @@ def build_section(vault, name, where):
 
     if where == ATTENTION:
         rows = attention_rows(vault, all_tickets(vault))
-        return f"{len(rows)} need you", ATTENTION_COLS, rows
+        return f"{len(rows)} pending on you", ATTENTION_COLS, rows
 
     if where == IMPROVE:
         files = improve_files()
@@ -781,10 +768,15 @@ class VaultApp(App):
         stats = {"run": run.stem[:10] if run else "",
                  "done": sum(1 for t in tickets if t["status"] in vn.DONE_STATUSES),
                  "total": len(tickets),
-                 "drafts": len(pending_drafts(all_tickets(self.vault)))}   # across all tickets, not just today's run
+                 "drafts": len(pending_drafts(all_tickets(self.vault))),
+                 "attention": len(attention_rows(self.vault, all_tickets(self.vault)))}   # across all tickets, not just today's run
         self.call_from_thread(self.show_agents, tabs, stats)
 
     def show_agents(self, tabs, stats):
+        n = stats["attention"]   # the Attention tab shows its count from any tab
+        for i, (name, where) in enumerate(self.sections):
+            if where == ATTENTION:
+                self.query_one("#sections", OptionList).replace_option_prompt_at_index(i, f"{name} ({n})" if n else name)
         """● orchestrator idle · ● ABC-12-s2 working   run 2026-11-03 · 2/5 done   1 draft pending"""
         status = Text()
         if not tabs:
@@ -1003,12 +995,16 @@ class VaultApp(App):
 
 def main():
     ap = argparse.ArgumentParser(description="Read-only viewer for the work vault")
+    ap.add_argument("command", nargs="?", choices=["pending"], help="pending: print what is pending on you (same list as Attention) and exit")
     ap.add_argument("--root", default="~/code", help="work folder (default ~/code)")
     args = ap.parse_args()
     vn.configure(args.root)
     vault = vn.read_vault_path()
     if not vault or not vault.is_dir():
         sys.exit(f"vault not found (vault_path in {vn.CONFIG} → {vault})")
+    if args.command == "pending":
+        print("\n".join(vn.pending_lines(vault, vn.WORK_DIR)))
+        return
     VaultApp(vault).run()
 
 if __name__ == "__main__":

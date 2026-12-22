@@ -107,7 +107,7 @@ def parse_run_ids(run_file):
 
 def read_ticket(vault, tid):
     path = vault / "raw/tickets" / tid / f"{tid}.md"
-    base = {"id": tid, "status": "new", "title": "", "meta": "",
+    base = {"id": tid, "status": "new", "title": "", "meta": "", "human": False,
             "external": "", "tier": "", "url": "", "due": None,
             "created": "", "ask": "", "updated": None,
             "plan": [], "drafts": [], "outputs": [], "log": [], "results": []}
@@ -121,6 +121,9 @@ def read_ticket(vault, tid):
                        ("tier", "tier"), ("url", "url")):
         m = re.search(rf'^{key}:[ \t]*(.*)$', text, re.M)
         if m and m.group(1).strip(): base[field] = m.group(1).strip()
+
+    if re.search(r'^needs_human:[ \t]*true\b', text, re.M | re.I):   # frontmatter flag (e.g. reconcile: ready to mark reported)
+        base["human"] = True
 
     m = re.search(r'^due:\s*(\d{4}-\d{2}-\d{2})', text, re.M)
     if m: base["due"] = date.fromisoformat(m.group(1))
@@ -145,6 +148,8 @@ def read_ticket(vault, tid):
     if sec:
         meta = re.findall(r'^- (confidence|confidence_score|needs_human):\s*(\S+)', sec, re.M)
         base["meta"] = "  ".join(f"{k}: {v}" for k, v in meta)
+        if any(k == "needs_human" and v.lower().startswith("true") for k, v in meta):
+            base["human"] = True
         steps = re.findall(r'^### step\s*(.+)\n((?:(?!### ).*\n?)*)', sec, re.M)
         if steps:
             for s, body in steps:
@@ -293,6 +298,76 @@ def sort_tickets(tickets):
     return sorted(tickets, key=lambda t: STATUS_ORDER.index(t["status"])
                   if t["status"] in STATUS_ORDER else 99)
 
+# ── what is pending on the user (one definition: the Attention tab and `pending` both use it) ──
+
+def natural_key(s):
+    """'inc-2' sorts before 'inc-10'."""
+    return [int(p) if p.isdigit() else p.lower() for p in re.split(r'(\d+)', s)]
+
+def display_id(tid):
+    return tid.removeprefix("linear-")
+
+LOG_NOTE = re.compile(r'^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}\s*[|—–-]?\s*')
+
+def last_log_note(t):
+    """The note part of the newest `## log` line (the agent's question or block reason), or ''."""
+    for line in reversed(t["log"]):
+        parts = [p.strip() for p in line.split("|")]
+        note = parts[-1] if len(parts) >= 4 else LOG_NOTE.sub("", line).strip()
+        if note:
+            return note
+    return ""
+
+def pending_on_you(tickets):
+    """Tickets whose next move is the user's, sorted by id: failed, blocked or needs_human, awaiting approval, drafts to approve.
+    Each: {id, shown, why, style, ask, search, ticket}. Overdue/due-today is a Today matter, not listed here."""
+    out = []
+    for t in tickets:
+        status = t["status"]
+        drafts = [] if status in DRAFTS_CLOSED else t["drafts"]
+        reasons = []   # (rank, text, style)
+        if status == "failed":  reasons.append((0, "✕ failed", "red"))
+        if status == "blocked": reasons.append((1, "blocked", "yellow"))
+        if drafts:
+            reasons.append((2, f"draft · {drafts[0]['label']}"[:30] if len(drafts) == 1 else f"{len(drafts)} drafts", "yellow"))
+        if status == "awaiting_approval" and not drafts: reasons.append((2, "approval", "yellow"))
+        if t["human"] and status not in DRAFTS_CLOSED and not reasons:
+            reasons.append((3, "mark reported" if status == "done" else "needs you", "yellow"))
+        if not reasons:
+            continue
+        reasons.sort()
+        ask = last_log_note(t) if status in ("failed", "blocked", "awaiting_approval") or t["human"] else ""
+        if not ask and drafts:
+            ask = f"{drafts[0]['label']} — {drafts[0]['body']}"
+        if not ask and status == "awaiting_approval":
+            ask = "approve the plan"
+        out.append({"id": t["id"], "shown": display_id(t["id"]), "why": " · ".join(r[1] for r in reasons),
+                    "style": reasons[0][2], "ask": ask,
+                    "search": " ".join(r[1] for r in reasons) + " " + " ".join(d["label"] for d in drafts) + " " + ask,
+                    "ticket": t})
+    return sorted(out, key=lambda e: natural_key(e["shown"]))
+
+def improve_waiting(root=None):
+    """self-improvement entries a retro hasn't handled (status new), newest first."""
+    base = Path(root or WORK_DIR) / "self-improvement"
+    files = sorted(base.glob("*.md"), reverse=True) if base.is_dir() else []
+    return [f for f in files if (read_frontmatter(f).get("status") or "new") == "new"]
+
+def pending_lines(vault, root=None):
+    """The lines `pending` prints: a count, then `[<ticket-id>] why: ask` per ticket by id, self-improvement last."""
+    tickets = []
+    base = Path(vault) / "raw/tickets"
+    if base.is_dir():
+        tickets = [read_ticket(Path(vault), d.name) for d in sorted(base.iterdir())
+                   if (d / f"{d.name}.md").exists()]
+    items, waiting = pending_on_you(tickets), improve_waiting(root)
+    lines = [f"{len(items) + (1 if waiting else 0)} pending on you"]
+    for e in items:
+        lines.append(f"[{e['id']}] {e['why']}" + (f": {e['ask']}" if e["ask"] else ""))
+    if waiting:
+        lines.append(f"[self-improvement] {len(waiting)} waiting: run a retro")
+    return lines
+
 # ── generic notes ────────────────────────────────────────────────────────────
 
 def read_frontmatter(path):
@@ -421,3 +496,15 @@ def read_backlog(vault):
         out.append((m.group(1).strip(), len(re.findall(r'^\s*- \[ \]', body, re.M)),
                     len(re.findall(r'^- \d{4}-\d{2}-\d{2} ', body, re.M))))
     return out
+
+if __name__ == "__main__":
+    import argparse, sys
+    ap = argparse.ArgumentParser(description="What is pending on the user, from the vault (same list as the Attention tab)")
+    ap.add_argument("command", choices=["pending"])
+    ap.add_argument("--root", default="~/code")
+    args = ap.parse_args()
+    configure(args.root)
+    vault = read_vault_path()
+    if not vault or not vault.is_dir():
+        sys.exit(f"vault not found (vault_path in {CONFIG} → {vault})")
+    print("\n".join(pending_lines(vault, WORK_DIR)))
