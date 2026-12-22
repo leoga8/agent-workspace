@@ -65,5 +65,19 @@ class Pending(unittest.TestCase):
     def test_empty(self):
         self.assertEqual(self.lines(), ["0 pending on you"])
 
+class Sorting(unittest.TestCase):
+    def test_today_order(self):
+        from datetime import date, timedelta
+        t0 = date.today()
+        def mk(tid, status, due=None):
+            return {"id": tid, "status": status, "due": due}
+        tickets = [mk("rep", "reported"), mk("done", "done"), mk("canc", "cancelled"),
+                   mk("fut", "running", t0 + timedelta(days=3)),
+                   mk("blk", "blocked", t0 - timedelta(days=1)),
+                   mk("new-nodue", "new"), mk("run-today", "running", t0),
+                   mk("run-late", "running", t0 - timedelta(days=2)), mk("fail", "failed")]
+        got = [t["id"] for t in vn.sort_tickets(tickets)]
+        self.assertEqual(got, ["run-late", "run-today", "new-nodue", "blk", "fail", "fut", "done", "rep", "canc"])
+
 if __name__ == "__main__":
     unittest.main()

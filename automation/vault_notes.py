@@ -294,9 +294,25 @@ DONE_STATUSES = ("done", "reported")
 
 def sym(status): return SYMS.get(status, "·")
 
+WORKING_ORDER = ["running", "approved", "awaiting_approval", "planned", "new"]   # being worked on, in this order
+STUCK = ("blocked", "failed")   # waiting on someone; listed under the working tickets
+
+def sort_key(t, today=None):
+    """Open tickets first, due now/overdue/no due date before future-due, working before blocked/failed,
+    earliest due first; then done, reported, cancelled. Ties by id."""
+    today = today or date.today()
+    status, due = t["status"], t["due"]
+    if status == "cancelled": group = 4
+    elif status == "reported": group = 3
+    elif status == "done": group = 2
+    elif due and due > today: group = 1
+    else: group = 0
+    sub = 1 if status in STUCK else 0
+    work = WORKING_ORDER.index(status) if status in WORKING_ORDER else len(WORKING_ORDER)
+    return (group, sub, due or date.max, work, natural_key(display_id(t["id"])))
+
 def sort_tickets(tickets):
-    return sorted(tickets, key=lambda t: STATUS_ORDER.index(t["status"])
-                  if t["status"] in STATUS_ORDER else 99)
+    return sorted(tickets, key=sort_key)
 
 # ── what is pending on the user (one definition: the Attention tab and `pending` both use it) ──
 
