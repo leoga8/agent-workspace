@@ -93,6 +93,8 @@ Tier: `fast` when the ticket's title or labels (from step 1) clearly map to one 
 
 Tickets already past `planned` are not re-planned.
 
+When a re-plan changes a ticket's plan, cancel the open drafts it supersedes in the same edit, as `orchestration/state-machine.md` ("open drafts when a ticket closes") says.
+
 ### 4. approval summary
 
 Show **one** table for the whole run and move each shown ticket `planned → awaiting_approval`:

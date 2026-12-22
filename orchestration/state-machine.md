@@ -65,6 +65,7 @@ A ticket's drafts are finished only when it is `reported` or `cancelled`. At `do
 - `done → reported`: mark every draft still `- [ ]` as `- [-]` and end it with `(cancelled YYYY-MM-DD: not sent when reported)`.
 - any → `cancelled`: mark every draft still `- [ ]` as `- [-]` and end it with `(cancelled YYYY-MM-DD: ticket cancelled)`.
 - The date comes from `date`. This applies to every route into these states, including the reconcile step when a ticket was closed outside the run.
+- A plan change (re-plan) cancels the open drafts it supersedes in the same edit: mark each such `- [ ]` as `- [-]` and end it with `(cancelled YYYY-MM-DD: superseded by re-plan)`. Drafts the new plan still needs stay open.
 
 ---
 
