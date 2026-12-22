@@ -34,11 +34,18 @@ POOR_FIT = "poor fit — skip unless asked"
 # ── places ───────────────────────────────────────────────────────────────────
 
 def base_dir(args):
-    """The vault, or <root>/harden when there is none."""
+    """The vault, or <root>/harden when there is none. A vault that is not an existing folder is refused."""
     if args.vault:
-        return Path(args.vault).expanduser()
-    vn.configure(args.root)
-    return vn.read_vault_path() or Path(args.root).expanduser() / "harden"
+        vault = Path(args.vault).expanduser()
+    else:
+        vn.configure(args.root)
+        vault = vn.read_vault_path()
+    if vault is None:
+        return Path(args.root).expanduser() / "harden"
+    if not vault.is_dir():
+        sys.exit(f"error: the vault {vault} is not an existing folder "
+                 "(check vault_path in the planner config, or pass --vault)")
+    return vault
 
 def backlog_path(args):
     b = base_dir(args)
@@ -240,7 +247,7 @@ def cmd_apply(args):
             print(f"refused: {rel} — lint: {'; '.join(problems)}"); status = 1; continue
         if re.search(r"<open question \d+>", text):
             print(f"refused: {rel} — still has open questions"); status = 1; continue
-        if re.search(r'(templates/|automation/)', text):
+        if re.search(r'(?<!raw/)templates/|automation/', text):
             print(f"refused: {rel} — links to templates/ or automation/ (must stand on its own)"); status = 1; continue
         if tracked(root, rel) and work_laptop(root):
             print(f"refused: {rel} — tracked file on the work laptop: give a paste-ready prompt instead"); status = 1; continue
