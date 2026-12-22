@@ -93,6 +93,8 @@ Tier: `fast` when the ticket's title or labels (from step 1) clearly map to one 
 
 Tickets already past `planned` are not re-planned.
 
+For a ticket past `planned` that has a `## plan` but no `confidence_score` line, run `calibration.py score <ticket note> --catalog <catalog>` (script only, no worker, no re-plan) so step 4 can log it. If the plan cannot be scored, list the ticket in one run log line.
+
 When a re-plan changes a ticket's plan, cancel the open drafts it supersedes in the same edit, as `orchestration/state-machine.md` ("open drafts when a ticket closes") says.
 
 ### 4. approval summary
@@ -105,6 +107,8 @@ Show **one** table for the whole run and move each shown ticket `planned → awa
 `would auto-approve` is the `would auto-approve:` line from `plan.result.md` (or `CAL shadow <ticket note>`). It is information only: every ticket still waits for the user.
 
 Ask the user which tickets to approve (all / some / none / re-plan X). For each ticket re-planned or rejected, ask for a one-word reason (one question for all of them; suggest `target`, `scope`, `inputs`, `tier`, `wrong`, `later`). Apply the matching transitions and log them. Then, for each decided ticket, run `CAL log <ticket note> --decision approved|re-planned|rejected [--reason <word>]` (it refuses a re-plan or rejection without a reason).
+
+Run `CAL log` only for tickets where the user approves, re-plans or rejects a plan in this run and the note has a `confidence_score` line. A ticket that is only re-checked, nudged or closed is not a plan decision: do not log it. Do not backfill rows without a score.
 
 ### 5. execute
 
@@ -127,7 +131,7 @@ List every unsent draft across the run, grouped by ticket. Ask which to send. Se
 Append a summary to the run note's `## log` (counts per status, anything blocked and why) and show the same summary to the user.
 
 Then update the calibration log and the harden backlog (skip both when `AUTO_APPROVE_MODE=off`):
-- For each ticket that reached `done`, `blocked`, `failed` or `cancelled` in this run: `CAL close <ticket-id> --final <status>`. For each ticket whose drafts were sent in step 6: `CAL close <ticket-id> --drafts-edited y|n` (`y` if the user changed any draft text before sending).
+- For each ticket that reached `done`, `blocked`, `failed` or `cancelled` in this run: `CAL close <ticket-id> --final <status>`. For each ticket whose drafts were sent in step 6: `CAL close <ticket-id> --drafts-edited y|n` (`y` if the user changed any draft text before sending). If a ticket has no calibration row, skip its `CAL close` call and say so in the run log instead of failing.
 - For each of these, `H backlog add <workflow path, relative to root> --hit "[[<ticket-id>]] <step> — <failed | blocked | re-planned | expect failed: <condition>>"`: a step on a workflow that is not hardened ended `❌` or `⏸`, or its ticket was re-planned; a hardened step failed an `expect` (its assert may be wrong or out of date). `workflows/meta/harden` reads this backlog first.
 
 Then log the run's learnings. Read the last line of each `step-<n>.result.md` and `plan.result.md` written in this run. For every `learnings:` line that is not `none`, write one file to `<root>/self-improvement/` as `RULES.md` describes (`target`, `status: new`, `tracked` from git), merging duplicates. Add one line to the run note's `## log`: `self-improvement: N entries`. Do not apply them; the retro does.
