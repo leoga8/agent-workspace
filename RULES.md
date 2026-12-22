@@ -16,6 +16,7 @@
   - Untracked files (job planner, job workflows, configs) are edited on the laptop where they live.
   - The dotfiles repo is changed on the personal laptop only.
 - **Sync.** If `workflows/meta/sync-shared-repo/` exists (the work laptop), run it after you change a file it copies, and after a `git pull` that changed one. It only stages. Never commit or push.
+- **Deviate on purpose.** A workflow step may be skipped or changed when there is a good reason (the input differs, the step does not apply, a safer way exists). Say so in one line before doing it, and in a ticket context add it to the ticket's `## log`. Never deviate from an approval point, a read-back after a write, a "stop" condition or a secrets rule.
 - **Approval.** Never change a workflow, pipeline, planner or rule without approval. `self-improvement/` is the only exception.
 - **Deterministic first.** When you build or change a workflow, pipeline, orchestration or automation, make every step that can be mechanical a script or a check, and leave to the model only what needs judgment.
   - Mechanical: listing, counting, comparing, copying, appending rows, API calls with known endpoints, checks that something exists or matches. Put it in a script (the workflow's `tools/`, or `automation/` for framework scripts) that refuses bad input and exits non-zero, or in a `run` step with a testable `expect` (`templates/workflow-script.md`).
