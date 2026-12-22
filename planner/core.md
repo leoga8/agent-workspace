@@ -96,6 +96,7 @@ Words like "track" or "ticket" inside ordinary phrasing ("I want to keep track o
 1. **Resolve the ticket folder:** `<tickets_path>/<id>/<id>.md`.
    - Manual ticket id: `YYYYMMDD-<kebab-slug>`
    - External ticket id: `<source>-<external-id>` (e.g. `linear-ABC-123`, `helpscout-5678`)
+   - Incident ticket id: `inc-<number>` (e.g. `inc-1234`), with no date prefix, where `<number>` is the incident number from the incident channel or thread (a channel named `inc_<number>`). One folder per incident, for the incident's whole life: later threads, drafts and outputs for the same incident go in it. A manual id for an incident is the only case where the `YYYYMMDD-` prefix is left out.
 2. **Create or refresh the note.**
    - External ticket: fetch it per `<root>/planner/sources.md` (`get`).
    - If the note does not exist, create it from `<vault_path>/raw/templates/ticket.md` when a vault is configured, otherwise from the **ticket note** template below. Fill frontmatter and `## ticket`; set `status: new`, `planner: <this planner's name>`.

@@ -144,7 +144,7 @@ In Rex, each step runs as its own tab, running the same agent as the orchestrato
 
 `tickets_path` is set per planner config — `<vault>/raw/tickets` on your machines, `<repo>/tickets` (gitignored) for teammates.
 
-- Ids: `YYYYMMDD-<slug>` (manual) or `<source>-<external-id>` (e.g. `linear-ABC-123`)
+- Ids: `YYYYMMDD-<slug>` (manual), `<source>-<external-id>` (e.g. `linear-ABC-123`) or `inc-<number>` (incident, e.g. `inc-1234`, no date prefix)
 - Frontmatter `status` follows `orchestration/state-machine.md`; sections `## ticket`, `## plan`, `## drafts`, `## outputs`, `## log`
 - Replaces the old `/cases` pipeline and every `data/` / `reports/` folder — workflows read inputs from and write outputs to the ticket folder; `context/` holds only static reference
 - The daily note template has a `## tickets` section; "process the tickets in today's daily note" runs them

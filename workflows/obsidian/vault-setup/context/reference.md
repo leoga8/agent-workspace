@@ -170,7 +170,7 @@ external_status:
 due: YYYY-MM-DDTHH:MM:SS
 tier: fast | standard | deep
 ```
-Id: `YYYYMMDD-<slug>` (manual) or `<source>-<external-id>` (e.g. `linear-ABC-123`). The folder holds the note plus any inputs and generated outputs for that ticket.
+Id: `YYYYMMDD-<slug>` (manual), `<source>-<external-id>` (e.g. `linear-ABC-123`) or `inc-<number>` (incident, e.g. `inc-1234`; one folder for the incident's whole life, no date prefix). The folder holds the note plus any inputs and generated outputs for that ticket.
 Body sections, in order: `## ticket`, `## plan`, `## drafts`, `## outputs`, `## log`. Status values and transitions: `~/code/orchestration/state-machine.md`.
 
 ### run  (`raw/runs/YYYY-MM-DD-run.md`, one per day)
