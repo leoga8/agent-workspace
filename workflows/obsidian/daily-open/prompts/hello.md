@@ -1,6 +1,6 @@
 ---
 hardened: 2026-12-21
-determinism: 6/26
+determinism: 12/26
 ---
 
 # daily-open
@@ -64,10 +64,11 @@ determinism: 6/26
 - on_fail: stop ⏸ — report that the daily note was not created
 
 ### 7. list the overdue items
-- kind: think
-- do: read all active tasks and projects (`status: active`, tags `task` or `project`) and list any with `due < today`, which are being carried over from previous days. Present them as a table: note → due date → days overdue.
-- save: overdue = the table rows
-- expect: every row has the note, its due date and the days overdue, or the list says that nothing is overdue
+- kind: run
+- do: `python3 ~/code/workflows/obsidian/daily-open/tools/vault-queries.py overdue <vault-root>` — the active tasks and projects (`status: active`, tags `task` or `project`) with `due < today`, which are being carried over from previous days. Present the rows as a table: note → due date → days overdue.
+- save: overdue = the rows (note, path, type, due, days_overdue)
+- expect: exit 0
+- on_fail: stop — report the message
 
 ### 8. decide on the overdue items
 - kind: ask
@@ -76,17 +77,19 @@ determinism: 6/26
 - save: overdue_decisions = the choice for each item
 
 ### 9. apply the overdue decisions
-- kind: think
-- do: apply the changes the user chose in {overdue_decisions}: a new due date, or `status: done`
-- needs: overdue_decisions (step 8)
+- kind: run
+- do: for each item in {overdue_decisions}: to reschedule, `python3 ~/code/workflows/obsidian/daily-open/tools/set-frontmatter.py "<vault-root>/<path>" due <new date>`; to mark done, `python3 ~/code/workflows/obsidian/daily-open/tools/set-frontmatter.py "<vault-root>/<path>" status done`; leave the others alone. The path is the item's path in {overdue}. The script reads the note back and fails if the value is not there.
+- needs: overdue_decisions (step 8), overdue (step 7)
 - approval: yes — approved in step 8
-- expect: only the approved changes were made
+- expect: exit 0
+- on_fail: continue — the notes are independent: report the failure for that one and go on
 
 ### 10. compare the agenda with home.md
-- kind: think
-- do: read the active items in `home.md` (tag `project`, `status: active`) and compare them with what would appear in today's daily note due query: active tasks and projects where `due <= today`. Identify the delta: active items with no due date or a future due date, which won't surface in today's note. Present it as a table: item → current due date (or none).
-- save: delta = the table rows
-- expect: every row has the item and its current due date or "none", or the list says there is no delta
+- kind: run
+- do: `python3 ~/code/workflows/obsidian/daily-open/tools/vault-queries.py delta <vault-root>` — the active items on `home.md` (tag `project`, `status: active`) that would not appear in today's daily note due query, which lists active tasks and projects with `due <= today`: the ones with no due date or a future due date. Present the rows as a table: item → current due date (or none).
+- save: delta = the rows (note, path, type, due)
+- expect: exit 0
+- on_fail: stop — report the message
 
 ### 11. choose what to surface today
 - kind: ask
@@ -95,11 +98,12 @@ determinism: 6/26
 - save: surface = the items the user chose
 
 ### 12. set the due dates
-- kind: think
-- do: set the due date of each item in {surface} to today
-- needs: surface (step 11)
+- kind: run
+- do: for each item in {surface}: `python3 ~/code/workflows/obsidian/daily-open/tools/set-frontmatter.py "<vault-root>/<path>" due <today, YYYY-MM-DD>`, where the path is the item's path in {delta}. The script reads the note back and fails if the value is not there.
+- needs: surface (step 11), delta (step 10)
 - approval: yes — confirmed in step 11
-- expect: only the due dates of the chosen items changed
+- expect: exit 0
+- on_fail: continue — the notes are independent: report the failure for that one and go on
 
 ### 13. look for yesterday's daily note
 - kind: run
@@ -142,11 +146,12 @@ determinism: 6/26
 - on_fail: stop — report the message
 
 ### 19. list the bills due this month
-- kind: think
-- do: skip when {vault_kind} is work, or when {bills_found} lists any bill notes for the current month (the bills were already created). Otherwise, whether or not today is the 1st, list the monthly and yearly bills due this month from `~/code/workflows/obsidian/bills/context/vendors.txt`.
+- kind: run
+- do: `python3 ~/code/workflows/obsidian/bills/tools/due-bills.py <vault-root>` — it lists the monthly and yearly bills due this month from `~/code/workflows/obsidian/bills/context/vendors.txt`, with whether each note exists. Skip when {vault_kind} is work, or when {bills_found} lists any bill notes for the current month (the bills were already created). Otherwise run it whether or not today is the 1st.
 - needs: vault_kind (step 17), bills_found (step 18)
-- save: bills_due
-- expect: every bill listed comes from `vendors.txt`, or the step was skipped
+- save: bills_due = the rows (vendor, date, args, filename, status, near)
+- expect: exit 0, or the step was skipped
+- on_fail: stop — report the message
 
 ### 20. offer to create the bills
 - kind: ask
@@ -162,10 +167,11 @@ determinism: 6/26
 - expect: the bills workflow finished, or the step was skipped
 
 ### 22. list the open tickets
-- kind: think
-- do: read only the ticket notes, `raw/tickets/<id>/<id>.md` (the file named after its folder, tagged `ticket`), with `status` not in `done`, `reported`, `cancelled`. Skip every other file in a ticket folder: reports, CSVs and other outputs have no `status` and are not tickets. If there are none, skip the rest of this routine. Present a table: ticket → status → due → planner.
-- save: open_tickets
-- expect: every row is a ticket note with a status outside `done`, `reported` and `cancelled`, or the list says there are none
+- kind: run
+- do: `python3 ~/code/workflows/obsidian/daily-open/tools/vault-queries.py tickets <vault-root>` — only the ticket notes, `raw/tickets/<id>/<id>.md` (the file named after its folder, tagged `ticket`), with `status` not in `done`, `reported`, `cancelled`; every other file in a ticket folder is skipped. If there are no rows, skip the rest of this routine. Present the rows as a table: ticket → status → due → planner.
+- save: open_tickets = the rows (ticket, path, status, due, planner)
+- expect: exit 0
+- on_fail: stop — report the message
 
 ### 23. choose the tickets for today's note
 - kind: ask
