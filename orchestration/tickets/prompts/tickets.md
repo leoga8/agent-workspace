@@ -38,11 +38,12 @@ Run this every time a new run starts, before resolving the new ticket set. Earli
    - Before suggesting that a `running` ticket move to `blocked`, the worker reads the note's latest `## log` line and its `## outputs`, and quotes the line it relied on in the row.
 3. Read only that file. Decide per ticket and show the user **one** table before acting: ticket, note status, live status, what changed, proposed action.
    - **Closed externally** (the user or someone else finished it): update `external_status`, record any answer under `## outputs`, move `status` per the state machine (`done → reported`, or `→ cancelled` if it was canceled), and log it.
+   - **Done and ready to report** (status `done`, with no open drafts or with `external_status` closed): propose `done → reported`, and set `needs_human: true` in the note's frontmatter with a log line "ready to mark reported", so the ticket shows in the Attention tab until it is reported.
    - **Answered but still open** (e.g. the colleague replied to a check-in, another team confirmed a change): report the answer and propose the next step from the planner rules (close the issue/project, re-run a validation check, draft a summary).
    - **No movement:** draft a follow-up nudge under `## drafts` when the wait is past the ticket's due date or 2+ business days since the last outbound message; otherwise leave it and note "no change".
    - **Blocked on live state** (a setting, a migration or a plan change still in progress): re-check the live value with the workflow's documented GET calls and log the result.
    - **`running` → `blocked`:** propose it only when the row quotes the line it relied on, and show that line in the table. If the row has no quote, propose "no change" and say why.
-4. Apply the vault-only updates (status, `external_status`, `## outputs`, `## log`) after the user confirms the table. Drafts follow the normal dry-run rule: nothing is sent without explicit approval.
+4. Apply the vault-only updates (status, `external_status`, `## outputs`, `## log`) after the user confirms the table. When a ticket moves to `reported`, remove its `needs_human: true` line in the same edit. Drafts follow the normal dry-run rule: nothing is sent without explicit approval.
 5. Log one line in the run note: `reconciled N open tickets: <counts by action>`. Tickets the user wants worked again in this run join the ticket set in step 1.
 
 ### 1. resolve the ticket set
@@ -117,7 +118,7 @@ For each `approved` ticket, in order:
 
 ### 6. outbound drafts
 
-List every unsent draft across the run, grouped by ticket. Ask which to send. Send only the approved ones per `planner/sources.md`, tick them, and move fully-handled tickets `done → reported`. Before each move to `reported`, mark the ticket's remaining open drafts cancelled as `orchestration/state-machine.md` ("open drafts when a ticket closes") says.
+List every unsent draft across the run, grouped by ticket. Ask which to send. Send only the approved ones per `planner/sources.md`, tick them, and move fully-handled tickets `done → reported` (removing any `needs_human: true` line from the note). Before each move to `reported`, mark the ticket's remaining open drafts cancelled as `orchestration/state-machine.md` ("open drafts when a ticket closes") says.
 
 ### 7. close the run
 

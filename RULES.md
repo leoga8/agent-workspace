@@ -22,4 +22,6 @@
   - Mechanical: listing, counting, comparing, copying, appending rows, API calls with known endpoints, checks that something exists or matches. Put it in a script (the workflow's `tools/`, or `automation/` for framework scripts) that refuses bad input and exits non-zero, or in a `run` step with a testable `expect` (`templates/workflow-script.md`).
   - Judgment: writing, choosing, interpreting. Give it an `expect` on its output too, and name in the plan which steps stay judgment and why.
   - Workflows and pipelines use the script step format; an existing one in prose is converted with scaffold → harden, not by hand.
+- **Pending on you.** When the user asks what is pending, what needs them or what needs attention, run `python3 ~/code/automation/vault_notes.py pending` and paste its output as it is (it is the Attention tab's list, by id). Never count or summarize from memory.
+- **Questions go on the ticket.** Before asking the user something in a ticket context, make sure the ticket's status is `blocked` or `awaiting_approval` (per `orchestration/state-machine.md`) and that the newest `## log` line says what you need, so it shows in Attention.
 - **Context.** Load only the files the task needs. Read a file's `# title` and first `>` line before loading the rest.
