@@ -162,7 +162,7 @@ tags: [important]
 ### ticket  (`raw/tickets/<id>/<id>.md`)
 ```yaml
 tags: [ticket]
-status: new | planned | awaiting_approval | approved | running | blocked | failed | done | reported | cancelled
+status: new | planned | awaiting_approval | approved | running | blocked | failed | done | reported | cancelled | handed_off
 planner: assistant | work
 source: manual | linear | helpscout
 url:
@@ -276,7 +276,7 @@ table without id
 	due
 from "raw/tickets"
 where contains(file.tags, "ticket")
-	and !contains(list("done", "reported", "cancelled"), status)
+	and !contains(list("done", "reported", "cancelled", "handed_off"), status)
 	and due
 	and (
 		due.year < date(today).year
@@ -339,7 +339,7 @@ table without id
 	due
 from "raw/tickets"
 where contains(file.tags, "ticket")
-	and !contains(list("done", "reported", "cancelled"), status)
+	and !contains(list("done", "reported", "cancelled", "handed_off"), status)
 	and due
 	and (
 		due.year < date(today).year
@@ -585,7 +585,7 @@ due: YYYY-MM-DDTHH:MM:SS
 ### ticket  (`raw/tickets/<id>/<id>.md`)
 ```yaml
 tags: [ticket]
-status: new | planned | awaiting_approval | approved | running | blocked | failed | done | reported | cancelled
+status: new | planned | awaiting_approval | approved | running | blocked | failed | done | reported | cancelled | handed_off
 planner: work
 source: manual | linear | helpscout
 url:

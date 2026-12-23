@@ -63,7 +63,7 @@ table.rows tr.sel td { background: var(--sel); }
 .s-blocked, .s-awaiting_approval { color: var(--yellow); }
 .s-failed { color: var(--red); }
 .s-new, .s-planned, .s-open { color: var(--text); }
-.s-cancelled { color: var(--dim); }
+.s-cancelled, .s-handed_off { color: var(--dim); }
 .closed { color: var(--dim); }
 .red { color: var(--red); } .yellow { color: var(--yellow); }
 mark { background: var(--hit); color: inherit; border-radius: 2px; }
@@ -165,9 +165,9 @@ footer { padding: 4px 14px; font-size: 12px; color: var(--dim); background: var(
 // ==== core ====  (no DOM access in this part)
 const VERSION = '0.3';
 const OPENABLE = ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'txt', 'json', 'log'];   // anything else is saved, never run in the page
-const CLOSED_LOCAL = ['done', 'reported', 'cancelled'];
+const CLOSED_LOCAL = ['done', 'reported', 'cancelled', 'handed_off'];
 const CLOSED_EXTERNAL = ['Done', 'Canceled', 'closed'];
-const STATUS_ORDER = ['running', 'blocked', 'failed', 'awaiting_approval', 'approved', 'planned', 'new', 'done', 'reported', 'cancelled'];
+const STATUS_ORDER = ['running', 'blocked', 'failed', 'awaiting_approval', 'approved', 'planned', 'new', 'done', 'reported', 'cancelled', 'handed_off'];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const normalize = t => t.replace(/\r\n?/g, '\n');
@@ -220,10 +220,10 @@ function ago(d) {
   return Math.floor(m / 1440) + 'd';
 }
 function isClosed(t) { return CLOSED_LOCAL.includes(t.status); }
-// a `done` ticket may still wait for approval of its drafts; only reported or cancelled ones are finished
-function draftsClosed(t) { return t.status === 'reported' || t.status === 'cancelled'; }
+// a `done` ticket may still wait for approval of its drafts; only reported, cancelled or handed-off ones are finished
+function draftsClosed(t) { return t.status === 'reported' || t.status === 'cancelled' || t.status === 'handed_off'; }
 function externalMismatch(t) {
-  return !!t.external && isClosed(t) !== CLOSED_EXTERNAL.includes(t.external);
+  return !!t.external && t.status !== 'handed_off' && isClosed(t) !== CLOSED_EXTERNAL.includes(t.external);
 }
 
 function parseTicket(id, rawText, mtime, results) {

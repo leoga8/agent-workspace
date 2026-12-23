@@ -72,7 +72,7 @@ STATUS_STYLE = {"done": "green", "reported": "green", "running": ACCENT, "approv
 AGENT_STYLE  = {"working": ACCENT, "blocked": "bold yellow", "idle": "green", "done": "green",
                 "error": "red"}
 TITLE_W = 28   # ticket title column; longer titles wrap onto a second line
-STATUS_SHORT = {"awaiting_approval": "approval"}   # keeps the status column narrow
+STATUS_SHORT = {"awaiting_approval": "approval", "handed_off": "handoff"}   # keeps the status column narrow
 
 # ── row builders (run in worker threads) ─────────────────────────────────────
 
@@ -135,7 +135,7 @@ def all_tickets(vault):
     return [vn.read_ticket(vault, f.parent.name) for f in section_files(vault, "raw/tickets")]
 
 def pending_drafts(tickets):
-    """[(ticket, draft)] for every unapproved draft on a ticket whose drafts are still open (not reported or cancelled)."""
+    """[(ticket, draft)] for every unapproved draft on a ticket whose drafts are still open (not reported, cancelled or handed off)."""
     return [(t, d) for t in tickets if t["status"] not in vn.DRAFTS_CLOSED for d in t["drafts"]]
 
 def improve_files():

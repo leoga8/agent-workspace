@@ -11,8 +11,8 @@ Each prints a tab-separated table with a header row; no rows means nothing to re
   delta    active projects (the "active" list on home.md: tag project, status active) that do NOT show in
            the due part of today's daily note, which lists active tasks and projects due today or earlier:
            so the ones with no due date or a due date after today: note, path, type, due ("none" when empty).
-  tickets  ticket notes, raw/tickets/<id>/<id>.md tagged ticket, whose status is not done, reported or
-           cancelled: ticket, path, status, due ("none" when empty), planner ("-" when empty).
+  tickets  ticket notes, raw/tickets/<id>/<id>.md tagged ticket, whose status is not done, reported,
+           cancelled or handed_off: ticket, path, status, due ("none" when empty), planner ("-" when empty).
 The due date is the date part of YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS. Notes in raw/templates and hidden
 folders are skipped. Exit codes: 0 done, 1 bad input. Stdlib only.
 """
@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
-CLOSED = {"done", "reported", "cancelled", "canceled"}
+CLOSED = {"done", "reported", "cancelled", "canceled", "handed_off"}
 
 
 def die(msg):

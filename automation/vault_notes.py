@@ -226,12 +226,12 @@ def read_results(folder, keep=2, lines=15):
         out.append({"name": f.name.removesuffix(".result.md"), "text": "\n".join(text)})
     return out
 
-CLOSED_LOCAL    = ("done", "reported", "cancelled")
+CLOSED_LOCAL    = ("done", "reported", "cancelled", "handed_off")
 CLOSED_EXTERNAL = ("Done", "Canceled", "closed")
-DRAFTS_CLOSED   = ("reported", "cancelled")   # a `done` ticket may still wait for approval of its drafts
+DRAFTS_CLOSED   = ("reported", "cancelled", "handed_off")   # a `done` ticket may still wait for approval of its drafts
 
 def external_mismatch(t):
-    if not t["external"]: return False
+    if not t["external"] or t["status"] == "handed_off": return False   # handed off: still open in the source, not ours
     return (t["status"] in CLOSED_LOCAL) != (t["external"] in CLOSED_EXTERNAL)
 
 def due_tag(t):
@@ -287,9 +287,9 @@ def agent_tabs():
 
 SYMS = {"done": "●", "reported": "✓", "running": "◉", "approved": "◎",
         "blocked": "◈", "failed": "✕", "awaiting_approval": "◇",
-        "planned": "○", "new": "·", "cancelled": "–"}
+        "planned": "○", "new": "·", "cancelled": "–", "handed_off": "↪"}
 STATUS_ORDER = ["running", "blocked", "failed", "awaiting_approval", "approved",
-                "planned", "new", "done", "reported", "cancelled"]
+                "planned", "new", "done", "reported", "cancelled", "handed_off"]
 DONE_STATUSES = ("done", "reported")
 
 def sym(status): return SYMS.get(status, "·")
@@ -299,10 +299,10 @@ STUCK = ("blocked", "failed")   # waiting on someone; listed under the working t
 
 def sort_key(t, today=None):
     """Open tickets first, due now/overdue/no due date before future-due, working before blocked/failed,
-    earliest due first; then done, reported, cancelled. Ties by id."""
+    earliest due first; then done, reported, cancelled and handed off. Ties by id."""
     today = today or date.today()
     status, due = t["status"], t["due"]
-    if status == "cancelled": group = 4
+    if status in ("cancelled", "handed_off"): group = 4
     elif status == "reported": group = 3
     elif status == "done": group = 2
     elif due and due > today: group = 1

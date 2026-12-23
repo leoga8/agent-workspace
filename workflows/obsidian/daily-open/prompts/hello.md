@@ -168,7 +168,7 @@ determinism: 12/26
 
 ### 22. list the open tickets
 - kind: run
-- do: `python3 ~/code/workflows/obsidian/daily-open/tools/vault-queries.py tickets <vault-root>` — only the ticket notes, `raw/tickets/<id>/<id>.md` (the file named after its folder, tagged `ticket`), with `status` not in `done`, `reported`, `cancelled`; every other file in a ticket folder is skipped. If there are no rows, skip the rest of this routine. Present the rows as a table: ticket → status → due → planner.
+- do: `python3 ~/code/workflows/obsidian/daily-open/tools/vault-queries.py tickets <vault-root>` — only the ticket notes, `raw/tickets/<id>/<id>.md` (the file named after its folder, tagged `ticket`), with `status` not in `done`, `reported`, `cancelled`, `handed_off`; every other file in a ticket folder is skipped. If there are no rows, skip the rest of this routine. Present the rows as a table: ticket → status → due → planner.
 - save: open_tickets = the rows (ticket, path, status, due, planner)
 - expect: exit 0
 - on_fail: stop — report the message

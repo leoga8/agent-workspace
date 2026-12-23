@@ -36,7 +36,7 @@ table without id
 	due
 from "raw/tickets"
 where contains(file.tags, "ticket")
-	and !contains(list("done", "reported", "cancelled"), status)
+	and !contains(list("done", "reported", "cancelled", "handed_off"), status)
 	and due
 	and (
 		due.year < date(today).year

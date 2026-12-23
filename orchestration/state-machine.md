@@ -18,6 +18,7 @@
 | `done` | all steps succeeded; outbound updates may still be pending in `## drafts` |
 | `reported` | approved drafts were sent to the external system (or there was nothing to send) |
 | `cancelled` | dropped by the user |
+| `handed_off` | the ticket was assigned to someone else in the source; it is no longer the user's. The note stays as history |
 
 ---
 
@@ -41,6 +42,8 @@
 | `done` | `reported` | orchestration, after **user** approval | drafts sent, or nothing to send |
 | any | `cancelled` | **user** | — |
 | `cancelled` | `planned` | **user** | the user explicitly reopens it (e.g. takes the ticket back); log who and why |
+| any except `reported`, `cancelled` | `handed_off` | **user** | the source shows the ticket assigned to someone else (reconcile proposes it); log who it went to |
+| `handed_off` | `planned` | **user** | the ticket is assigned to the user again; log who and when |
 
 Any transition not in this table is not allowed. Transitions marked **user** require an explicit instruction from the user in the current session.
 
@@ -60,10 +63,11 @@ Append under `## log`, newest last:
 
 ## open drafts when a ticket closes
 
-A ticket's drafts are finished only when it is `reported` or `cancelled`. At `done` they may still wait for approval, so leave them open.
+A ticket's drafts are finished only when it is `reported`, `cancelled` or `handed_off`. At `done` they may still wait for approval, so leave them open.
 
 - `done → reported`: mark every draft still `- [ ]` as `- [-]` and end it with `(cancelled YYYY-MM-DD: not sent when reported)`.
 - any → `cancelled`: mark every draft still `- [ ]` as `- [-]` and end it with `(cancelled YYYY-MM-DD: ticket cancelled)`.
+- any → `handed_off`: mark every draft still `- [ ]` as `- [-]` and end it with `(cancelled YYYY-MM-DD: ticket handed off to <name>)`, and remove any `needs_human: true` line from the note. A handed-off ticket gets no calibration `CAL close` call, since it says nothing about the plan.
 - The date comes from `date`. This applies to every route into these states, including the reconcile step when a ticket was closed outside the run.
 - A plan change (re-plan) cancels the open drafts it supersedes in the same edit: mark each such `- [ ]` as `- [-]` and end it with `(cancelled YYYY-MM-DD: superseded by re-plan)`. Drafts the new plan still needs stay open.
 

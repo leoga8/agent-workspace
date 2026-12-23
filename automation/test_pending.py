@@ -62,6 +62,17 @@ class Pending(unittest.TestCase):
         self.assertTrue(out[1].startswith("[20260101-a] needs you"))
         self.assertEqual(out[-1], "[self-improvement] 1 waiting: run a retro")
 
+    def test_handed_off_is_not_pending_and_has_closed_drafts(self):
+        note(self.v, "linear-ABC-11", "handed_off", extra_fm="needs_human: true\n", drafts="- [ ] nudge — hello")
+        self.assertEqual(self.lines(), ["0 pending on you"])
+        t = vn.read_ticket(self.v, "linear-ABC-11")
+        self.assertIn(t["status"], vn.CLOSED_LOCAL)
+        self.assertIn(t["status"], vn.DRAFTS_CLOSED)
+
+    def test_handed_off_open_in_source_is_not_a_mismatch(self):
+        self.assertFalse(vn.external_mismatch({"status": "handed_off", "external": "In Progress"}))
+        self.assertTrue(vn.external_mismatch({"status": "running", "external": "Done"}))
+
     def test_empty(self):
         self.assertEqual(self.lines(), ["0 pending on you"])
 
@@ -71,13 +82,13 @@ class Sorting(unittest.TestCase):
         t0 = date.today()
         def mk(tid, status, due=None):
             return {"id": tid, "status": status, "due": due}
-        tickets = [mk("rep", "reported"), mk("done", "done"), mk("canc", "cancelled"),
+        tickets = [mk("rep", "reported"), mk("done", "done"), mk("canc", "cancelled"), mk("zoff", "handed_off"),
                    mk("fut", "running", t0 + timedelta(days=3)),
                    mk("blk", "blocked", t0 - timedelta(days=1)),
                    mk("new-nodue", "new"), mk("run-today", "running", t0),
                    mk("run-late", "running", t0 - timedelta(days=2)), mk("fail", "failed")]
         got = [t["id"] for t in vn.sort_tickets(tickets)]
-        self.assertEqual(got, ["run-late", "run-today", "new-nodue", "blk", "fail", "fut", "done", "rep", "canc"])
+        self.assertEqual(got, ["run-late", "run-today", "new-nodue", "blk", "fail", "fut", "done", "rep", "canc", "zoff"])
 
 if __name__ == "__main__":
     unittest.main()
