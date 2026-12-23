@@ -214,7 +214,7 @@ def calibrate_rows(vault):
                      f"backlog {path}", binfo, ""))
     return rows
 
-ATTENTION_COLS = [(" ", 1), "ID", ("Title", TITLE_W), "Why", ("Ask", 40), "Due", "Upd"]
+ATTENTION_COLS = [(" ", 1), "ID", ("Title", TITLE_W), "Why", ("Ask", 40), "Run", "Due", "Upd"]   # Run: ✓ when the ticket is in today's run
 
 def wrap_ask(ask):
     lines = textwrap.wrap(ask, 40) or [""]
@@ -222,13 +222,22 @@ def wrap_ask(ask):
         lines = [lines[0], lines[1][:39] + "…"]
     return Text("\n".join(lines), "dim")
 
+def todays_run_ids(vault):
+    """Ids listed in today's run note (not a stale earlier one); empty when there is none yet."""
+    run = vn.find_run_file(vault)
+    if not run or not run.stem.startswith(date.today().isoformat()):
+        return set()
+    return set(vn.parse_run_ids(run))
+
 def attention_rows(vault, tickets):
     """What is pending on you now, by id (vn.pending_on_you), then the self-improvement row."""
     rows = []
+    in_run = todays_run_ids(vault)
     for e in vn.pending_on_you(tickets):
         t = e["ticket"]
         cells = [Text("●", style=STATUS_STYLE.get(t["status"], "dim")), Text(e["shown"], "bold"),
                  wrap_title(t["title"], False), Text(e["why"], e["style"]), wrap_ask(e["ask"]),
+                 Text("✓", "green") if t["id"] in in_run else Text("–", "dim"),
                  due_cell(t["due"], t["status"]), Text(vn.ago(t["updated"]), style="dim")]
         path = ticket_path(vault, t["id"])
         rows.append((str(path), cells, f"{t['id']} {e['search']} {t['title']}".lower(),
@@ -237,7 +246,7 @@ def attention_rows(vault, tickets):
     if waiting:   # one row for the self-improvement entries a retro hasn't handled; no id, so it stays last
         newest = waiting[0]
         cells = [Text("●", "yellow"), Text("—", "dim"), Text("Self-improvement"),
-                 Text(f"{len(waiting)} waiting", "yellow"), wrap_ask("run a retro"), Text(""),
+                 Text(f"{len(waiting)} waiting", "yellow"), wrap_ask("run a retro"), Text(""), Text(""),
                  Text(vn.ago(datetime.fromtimestamp(newest.stat().st_mtime)), style="dim")]
         rows.append((str(newest), cells, "self-improvement retro learnings waiting",
                      {"kind": "note", "path": newest}, ""))
@@ -769,13 +778,17 @@ class VaultApp(App):
                  "done": sum(1 for t in tickets if t["status"] in vn.DONE_STATUSES),
                  "total": len(tickets),
                  "drafts": len(pending_drafts(all_tickets(self.vault))),
-                 "attention": len(attention_rows(self.vault, all_tickets(self.vault)))}   # across all tickets, not just today's run
+                 "attention": len(attention_rows(self.vault, all_tickets(self.vault))),   # across all tickets, not just today's run
+                 "improve": len(improve_files()),
+                 "calibrate": len(vn.read_calibration(self.vault))}
         self.call_from_thread(self.show_agents, tabs, stats)
 
     def show_agents(self, tabs, stats):
-        n = stats["attention"]   # the Attention tab shows its count from any tab
+        counts = {ATTENTION: stats["attention"], None: stats["total"],   # each tab shows its count from any tab
+                  IMPROVE: stats["improve"], CALIBRATE: stats["calibrate"]}
         for i, (name, where) in enumerate(self.sections):
-            if where == ATTENTION:
+            if where in counts:
+                n = counts[where]
                 self.query_one("#sections", OptionList).replace_option_prompt_at_index(i, f"{name} ({n})" if n else name)
         """● orchestrator idle · ● ABC-12-s2 working   run 2026-11-03 · 2/5 done   1 draft pending"""
         status = Text()
