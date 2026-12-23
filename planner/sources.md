@@ -27,6 +27,7 @@ Requires the Linear MCP connected in your CLI (Claude Code or OpenCode). If no L
 | list | issues assigned to me, filtered as the user asks (e.g. due today, a project, a cycle) |
 | project | given a project link or name: list its issues (identifier, title, labels, assignee, state, due date). Keep the ones assigned to me for routing, and read the others only as context (e.g. to find the project's validate-config issue). The planner prompt defines how labels route |
 | comment | create a comment on the issue with the approved draft text |
+| create_issue | create an issue only after the user approves its title and description. Always set the state to **Triage**, for every ticket and every team, never the team's default state (often Backlog). After creating it, `get` the issue back; if its state is not Triage, `set_status` Triage and read it back again |
 | set_status | move the issue to the approved workflow state, using the team's state names |
 | project_update | post a status update on the issue's project with the approved text |
 | mention | in a comment, tag a user with `@displayName`; resolve the display name with the Linear users lookup first |
