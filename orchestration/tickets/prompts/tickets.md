@@ -34,7 +34,7 @@ Before anything else, run `python3 ~/code/automation/run_note.py ensure` and not
 
 ### 0. reconcile open ticket notes
 
-Run this every time a new run starts, before resolving the new ticket set, and also when the user only asks to reconcile. Earlier runs leave tickets waiting on other people, and the vault drifts from Linear/HelpScout when the user acts outside a run.
+Run this every time a new run starts, before resolving the new ticket set, and also when the user only asks to reconcile or says "wrap up" (`RULES.md`, "Wrap up"). Earlier runs leave tickets waiting on other people, and the vault drifts from Linear/HelpScout when the user acts outside a run.
 
 1. Collect every ticket note `<tickets_path>/<id>/<id>.md` (only the file named after its folder) that is still open:
    - `status` not in `done`, `reported`, `cancelled`, `handed_off`, **or**
