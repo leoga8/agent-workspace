@@ -38,12 +38,16 @@ if (( ${#SOURCES} > 1 )); then
 else
   SOURCES_TEXT="${SOURCES[1]} section"
 fi
-MORNING_PROMPT="/$PLANNER create today's daily note; fill its $SOURCES_TEXT by running workflows/obsidian/daily-sources once per source as parallel fast workers, reading only their summary files; then start a run for all Linear tickets due today or overdue"
+MORNING_PROMPT="/$PLANNER create today's daily note; fill its $SOURCES_TEXT by running workflows/obsidian/daily-sources once per source as parallel fast workers, reading only their summary files; then start a run (reconcile open tickets first) for all Linear tickets due today or overdue"
 STARTED_FILE="$(dirname "$PENDING_FILE")/session-started.txt"
 TODAY=$(date +%F)
 CHECKER=("${0:A:h}/check-tickets.sh" "--$TOOL" --every 3600)
 
 mkdir -p "$(dirname "$PENDING_FILE")"
+
+# Today's run note exists (reconciled: false) before the session starts, so the
+# orchestrator's first step is to reconcile it
+python3 "${0:A:h}/run_note.py" ensure >/dev/null || notify "Could not create today's run note — check the vault_path in the planner config." Glass
 
 # If there were missed ticket checks while the session wasn't running, catch up
 # in the same prompt
