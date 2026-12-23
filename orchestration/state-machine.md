@@ -41,9 +41,8 @@
 | `failed` | `approved` | **user** | retry the failed step as-is |
 | `done` | `reported` | orchestration, after **user** approval | drafts sent, or nothing to send |
 | any | `cancelled` | **user** | — |
-| `cancelled` | `planned` | **user** | the user explicitly reopens it (e.g. takes the ticket back); log who and why |
+| `done`, `reported`, `cancelled`, `handed_off` | `planned` | **user** | the ticket is reopened: the user says so, or the source shows it open again and assigned to the user (reconcile proposes it). Do it with `reopen.py` (see "reopening a closed ticket") |
 | any except `reported`, `cancelled` | `handed_off` | **user** | the source shows the ticket assigned to someone else (reconcile proposes it); log who it went to |
-| `handed_off` | `planned` | **user** | the ticket is assigned to the user again; log who and when |
 
 Any transition not in this table is not allowed. Transitions marked **user** require an explicit instruction from the user in the current session.
 
@@ -58,6 +57,21 @@ Append under `## log`, newest last:
 ```
 
 `actor` is `user`, `orchestration`, or the planner name. Keep notes to one line; put detail in `## outputs`.
+
+---
+
+## reopening a closed ticket
+
+`done`, `reported`, `cancelled` and `handed_off` are the closed states. A closed ticket goes back to work only through `→ planned`, by the **user**, and only by `python3 ~/code/automation/reopen.py <ticket note> --why "<reason>" [--external-status <state>]`. The script refuses any other status, so a `running` or `blocked` ticket is never "reopened".
+
+- The script sets `status: planned`, removes `needs_human: true`, moves the old `## plan` to `## history` (`### plan until YYYY-MM-DD (reopened from <status>)`), leaves `## plan` empty, and logs `<from> → planned | user | reopened: <why>`. Drafts and outputs stay as history; closed drafts (`- [-]`, `- [x]`) are never reopened.
+- The planner then re-plans in ticket mode (**3. fetch and plan** in the tickets prompt). It `get`s the ticket first, so the note's `## ticket` section and `external_status` are current. The new plan is scored and approved like any other; the earlier calibration row keeps its `final`, and the new plan gets its own row.
+- A reopened ticket joins today's run through `run_note.py ensure --tickets`.
+- Reconcile proposes a reopen when the source shows the ticket open and assigned to the user, and the note is closed and shows a different state:
+  - `done` or `reported` or `cancelled` and the note's `external_status` is a closed state (`Done`, `Canceled`, `closed`): the ticket was reopened in the source.
+  - `handed_off` and the live assignee is the user again.
+  - A ticket the user dropped locally (`cancelled` with an open `external_status`) is not proposed: it is still open in the source because the user chose not to work it.
+- `reported → planned` needs the user because the earlier close was a decision. Nothing reopens a ticket on its own.
 
 ---
 
