@@ -100,6 +100,7 @@ Words like "track" or "ticket" inside ordinary phrasing ("I want to keep track o
 2. **Create or refresh the note.**
    - External ticket: fetch it per `<root>/planner/sources.md` (`get`).
    - If the note does not exist, create it from `<vault_path>/raw/templates/ticket.md` when a vault is configured, otherwise from the **ticket note** template below. Fill frontmatter and `## ticket`; set `status: new`, `planner: <this planner's name>`.
+   - Every ticket note has a `due:` from the moment it is created: the source's due date; if the source has none (or the ticket is manual), ask the user and suggest today's date; if they do not answer, set today's date. Never leave `due:` empty. With orchestration, write it with `automation/due.py set`.
    - Tell the user the folder path: any input files for this ticket (contracts, invoices, CSVs, exports) go **in that folder**.
 3. **Plan.** Write the `## plan` section (format below), set `status: planned`, append a `## log` line.
 4. **Run or stop.**

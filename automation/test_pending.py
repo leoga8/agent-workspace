@@ -27,7 +27,8 @@ class Pending(unittest.TestCase):
         return vn.pending_lines(self.v, self.root)
 
     def test_only_user_pending_by_natural_id(self):
-        note(self.v, "inc-10", "blocked", log="- 2026-01-01 10:00 | running → blocked | orchestration | need the export")
+        note(self.v, "inc-10", "blocked", extra_fm="due: 2020-01-01\n",
+             log="- 2026-01-01 10:00 | running → blocked | orchestration | need the export")
         note(self.v, "inc-2", "failed")
         note(self.v, "linear-ABC-5", "running", extra_fm="due: 2020-01-01\n")   # overdue but the agent's: not listed
         note(self.v, "linear-ABC-6", "reported", drafts="- [ ] x — y")          # drafts closed
@@ -42,6 +43,22 @@ class Pending(unittest.TestCase):
         out = self.lines()
         self.assertIn("[linear-ABC-7] draft · reply: reply — hello there", out)
         self.assertIn("[linear-ABC-8] approval: approve the plan", out)
+
+    def test_blocked_is_someone_elses_until_due_draft_or_flag(self):
+        from datetime import date
+        today = date.today().isoformat()
+        note(self.v, "b-overdue", "blocked", extra_fm="due: 2020-01-01\n")
+        note(self.v, "b-today", "blocked", extra_fm=f"due: {today}\n")
+        note(self.v, "b-flag", "blocked", extra_fm="due: 2999-01-01\nneeds_human: true\n")
+        note(self.v, "b-draft", "blocked", extra_fm="due: 2999-01-01\n", drafts="- [ ] nudge — still waiting")
+        note(self.v, "b-future", "blocked", extra_fm="due: 2999-01-01\n")
+        note(self.v, "b-nodue", "blocked")
+        note(self.v, "c-approval-future", "awaiting_approval", extra_fm="due: 2999-01-01\n")
+        out = self.lines()
+        self.assertEqual(out[0], "5 pending on you")
+        shown = [l.split("]")[0] for l in out[1:]]
+        self.assertEqual(shown, ["[b-draft", "[b-flag", "[b-overdue", "[b-today", "[c-approval-future"])
+        self.assertIn("[c-approval-future] approval: approve the plan", out)
 
     def test_done_flagged_by_reconcile(self):
         note(self.v, "linear-ABC-9", "done", extra_fm="needs_human: true\n",

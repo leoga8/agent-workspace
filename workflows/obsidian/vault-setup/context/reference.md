@@ -167,7 +167,7 @@ planner: assistant | work
 source: manual | linear | helpscout
 url:
 external_status:
-due: YYYY-MM-DDTHH:MM:SS
+due: YYYY-MM-DDTHH:MM:SS   # required: the source's date, else ask the user (suggest today), else today
 tier: fast | standard | deep
 ```
 Id: `YYYYMMDD-<slug>` (manual), `<source>-<external-id>` (e.g. `linear-ABC-123`) or `inc-<number>` (incident, e.g. `inc-1234`; one folder for the incident's whole life, no date prefix). The folder holds the note plus any inputs and generated outputs for that ticket.

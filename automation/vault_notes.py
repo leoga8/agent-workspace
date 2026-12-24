@@ -335,15 +335,20 @@ def last_log_note(t):
     return ""
 
 def pending_on_you(tickets):
-    """Tickets whose next move is the user's, sorted by id: failed, blocked or needs_human, awaiting approval, drafts to approve.
-    Each: {id, shown, why, style, ask, search, ticket}. Overdue/due-today is a Today matter, not listed here."""
+    """Tickets whose next move is the user's, sorted by id: failed, blocked, needs_human, awaiting approval, drafts to approve.
+    Each: {id, shown, why, style, ask, search, ticket}.
+    `awaiting_approval` is always the user's move, so it is always listed. `blocked` means waiting on someone else,
+    so it is listed only when due today or earlier, or it has an open draft (e.g. a nudge) or a needs_human flag;
+    a blocked ticket with a future due and nothing else needs nothing from the user today."""
     out = []
+    today = date.today()
     for t in tickets:
         status = t["status"]
         drafts = [] if status in DRAFTS_CLOSED else t["drafts"]
         reasons = []   # (rank, text, style)
         if status == "failed":  reasons.append((0, "✕ failed", "red"))
-        if status == "blocked": reasons.append((1, "blocked", "yellow"))
+        if status == "blocked" and ((t["due"] is not None and t["due"] <= today) or drafts or t["human"]):
+            reasons.append((1, "blocked", "yellow"))
         if drafts:
             reasons.append((2, f"draft · {drafts[0]['label']}"[:30] if len(drafts) == 1 else f"{len(drafts)} drafts", "yellow"))
         if status == "awaiting_approval" and not drafts: reasons.append((2, "approval", "yellow"))

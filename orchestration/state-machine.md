@@ -10,10 +10,10 @@
 |--------|---------|
 | `new` | ticket note exists, no plan yet |
 | `planned` | `## plan` written by a planner |
-| `awaiting_approval` | plan (or a step's approval point) shown to the user, waiting |
+| `awaiting_approval` | waiting on **the user**: the plan, a step's approval point, or input only the user can give. The newest `## log` line is the question |
 | `approved` | user approved the plan; ready to run |
 | `running` | steps are executing |
-| `blocked` | needs a human — missing input, `needs_human: true`, or a step stopped at an approval point |
+| `blocked` | waiting on **someone else** (a reply, a review, another team, an external system). Never the user's move: if the next move is the user's, the status is `awaiting_approval`. The newest `## log` line says who or what it waits on |
 | `failed` | a step failed; see `## log` |
 | `done` | all steps succeeded; outbound updates may still be pending in `## drafts` |
 | `reported` | approved drafts were sent to the external system (or there was nothing to send) |
@@ -29,14 +29,16 @@
 | — | `new` | planner / user | ticket note created (template, ticket mode, or fetched by orchestration) |
 | `new` | `planned` | planner | `## plan` written |
 | `planned` | `awaiting_approval` | orchestration | plan included in a run's approval summary |
-| `awaiting_approval` | `approved` | **user** | explicit approval |
+| `awaiting_approval` | `approved` | **user** | explicit approval, or the user gave the input asked for — resume from the next unfinished step |
 | `awaiting_approval` | `planned` | **user** | user asks for a re-plan (planner rewrites `## plan`) |
 | `approved` | `running` | orchestration | first step starts |
 | `running` | `running` | orchestration | a step finishes and the next starts |
-| `running` | `blocked` | orchestration | approval point reached, missing input, or needs human |
+| `running` | `awaiting_approval` | orchestration | approval point reached, or missing input only the user can give (log the question) |
+| `running` | `blocked` | orchestration | the next move is someone else's (log who or what it waits on) |
 | `running` | `failed` | orchestration | a step failed |
 | `running` | `done` | orchestration | last step succeeded |
 | `blocked` | `approved` | **user** | blocker resolved — resume from the next unfinished step |
+| `blocked` | `awaiting_approval` | orchestration | the other party answered and the next move is now the user's (log the question) |
 | `failed` | `planned` | **user** | re-plan |
 | `failed` | `approved` | **user** | retry the failed step as-is |
 | `done` | `reported` | orchestration, after **user** approval | drafts sent, or nothing to send |
@@ -45,6 +47,14 @@
 | any except `reported`, `cancelled` | `handed_off` | **user** | the source shows the ticket assigned to someone else (reconcile proposes it); log who it went to |
 
 Any transition not in this table is not allowed. Transitions marked **user** require an explicit instruction from the user in the current session.
+
+`needs_human: true` (frontmatter, or in `## plan`) flags a ticket as needing the user in any status. It does not imply `blocked`. The Attention tab lists `awaiting_approval` tickets always, and `blocked` tickets only when due today or earlier, or when they have an open draft or `needs_human`.
+
+---
+
+## due date
+
+Every ticket note has a `due:` date from the moment it is created, and keeps it. Take it from the source's due date. If the source has none (or the ticket is manual), ask the user and suggest today's date; if they do not answer, set today's date. Write it with `python3 ~/code/automation/due.py set <ticket note> <YYYY-MM-DD> --how source|user|default`. `due.py missing <vault>` lists open tickets with none (exit 1), and reconcile runs it.
 
 ---
 
