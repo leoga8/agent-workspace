@@ -2,6 +2,8 @@
 # check-tickets.sh
 # Looks up newly assigned Linear tickets and brings them to the work session:
 # it asks you which to add, except the ones TICKET_AUTO_ADD (lib.zsh) adds on its own.
+# Only tickets new since the last check are offered (tickets open before the day's
+# first run are known); due-today-or-overdue ones are listed, the rest only counted.
 # The lookup runs as a one-shot fast-tier agent (Claude Code or OpenCode, today's
 # pick from work-morning.sh unless a flag says otherwise), so the orchestrator
 # only hears about new tickets.
@@ -73,25 +75,40 @@ check_once() {
   for f in "$vault"/raw/runs/$today-*.md(N); do
     [[ "$f" == *-catalog.md || "$f" == *.summary.md || "$f" == *-reconcile.md || "$f" == *.result.md ]] || runs+=("$f")
   done
-  local known=$( { cat "$sent_file" 2>/dev/null; (( ${#runs} )) && cat "${runs[@]}" } | grep -oE '[A-Z]+-[0-9]+' | sort -u)
+  # Tickets already open before today's first run count as known: the newest
+  # earlier linear-ids file (not only yesterday's: weekends have none) and the
+  # daily note's ## linear section.
+  local prev="" daily="$vault/raw/daily/${today:0:4}/${today:5:2}/$today.md"
+  for f in "$STATE_DIR"/linear-ids-*.txt(N); do
+    [[ "${${f:t:r}#linear-ids-}" < "$today" ]] && prev="$f"
+  done
+  local baseline=""
+  [[ -n "$prev" ]] && baseline=$(cat "$prev")
+  [[ -f "$daily" ]] && baseline+=$'\n'$(awk '/^## linear/{p=1;next} /^## /{p=0} p' "$daily")
+  local known=$( { cat "$sent_file" 2>/dev/null; (( ${#runs} )) && cat "${runs[@]}"; echo "$baseline" } | grep -oE '[A-Z]+-[0-9]+' | sort -u)
   local new=$(grep -oE '^[A-Z]+-[0-9]+' "$ids_file" | sort -u | comm -23 - <(echo "$known"))
   [[ -z "$new" ]] && return 0
 
-  # Split them into the ones to add now and the ones to ask about
-  local auto=() ask=() id line due prio title
+  # Split them into the ones to add now and the ones to ask about; the ones to
+  # ask about list due-today-or-overdue first, the rest are only counted
+  local auto=() ask=() id line due prio title other=0
   for id in ${(f)new}; do
     line=$(grep -m1 "^$id"$'\t' "$ids_file")
     due=$(cut -f2 <<< "$line"); prio=$(cut -f3 <<< "$line"); title=$(cut -f4 <<< "$line")
     if [[ "$TICKET_AUTO_ADD" == due-today* && "$due" == <->-<->-<-> && ! "$due" > "$today" ]] ||
        [[ "$TICKET_AUTO_ADD" == due-today-or-urgent && "$prio" == Urgent ]]; then
       auto+=("$id")
+    elif [[ "$due" == <->-<->-<-> && ! "$due" > "$today" ]]; then
+      ask+=("$id (due $due, ${prio:-no} priority) — ${title:-untitled}")
     else
-      ask+=("$id (due ${due:-none}, ${prio:-no} priority) — ${title:-untitled}")
+      (( other++ ))
     fi
   done
   local list="${(j:, :)${(f)new}}" message=""
   (( ${#auto} )) && message="Add these Linear tickets to today's run (skip any already in it): ${(j: :)auto}."
-  (( ${#ask} )) && message="${message:+$message }These Linear tickets were newly assigned to me: ${(j:; :)ask}. Ask me which of them to add to today's run, and add only the ones I pick."
+  (( ${#ask} )) && message="${message:+$message }These Linear tickets due today or overdue were newly assigned to me: ${(j:; :)ask}. Ask me which of them to add to today's run, and add only the ones I pick."
+  (( other )) && [[ -n "$message" ]] && message+=" There are also $other other new tickets (no due date or due later); don't list them."
+  [[ -z "$message" ]] && message="$other new Linear tickets were assigned to me, none due today or overdue; just tell me the number."
 
   if [[ -z "$session" ]]; then
     printf '%s' "$message" | pbcopy
