@@ -128,8 +128,9 @@ def vault_files(vault):
     return out
 
 def file_of(row):
-    """The note behind a row: attention drafts and search hits share their note's file."""
-    return row[3].get("file") or row[0]
+    """The note behind a row: attention drafts and search hits share their note's file; Calibrate rows
+    (keys like `~all`) name theirs under `path`. Only then is the row key itself the path."""
+    return str(row[3].get("file") or row[3].get("path") or row[0])
 
 def all_tickets(vault):
     return [vn.read_ticket(vault, f.parent.name) for f in section_files(vault, "raw/tickets")]
